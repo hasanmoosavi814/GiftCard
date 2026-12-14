@@ -1,3 +1,14 @@
+import {
+  CSRF_DOCS,
+  REGISTER_DOCS,
+  LOGIN_DOCS,
+  REFRESH_DOCS,
+  LOGOUT_DOCS,
+  ME_DOCS,
+} from "@auth/utils/auth-docs.constants";
+import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
+import { ApiTags } from "@nestjs/swagger";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { CREDENTIAL_RATE_LIMIT } from "@auth/utils/auth.constants";
 import { Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { Body, Controller, Req, Res } from "@nestjs/common";
@@ -27,6 +38,7 @@ import type { AuthenticatedUser } from "@giftcard/types";
 import type { Request, Response } from "express";
 import type { AppConfig } from "@config/types/config.types";
 
+@ApiTags(DocsTag.AUTH)
 @Controller(AuthRoute.ROOT)
 export class AuthController {
   private readonly secureCookies: boolean;
@@ -42,6 +54,7 @@ export class AuthController {
   }
 
   @Public()
+  @ApiEndpoint(CSRF_DOCS)
   @Get(AuthRoute.CSRF)
   issueCsrfToken(
     @Res({ passthrough: true }) response: Response,
@@ -53,6 +66,7 @@ export class AuthController {
 
   @Public()
   @Throttle(CREDENTIAL_RATE_LIMIT)
+  @ApiEndpoint(REGISTER_DOCS)
   @Post(AuthRoute.REGISTER)
   async register(
     @Body() credentials: RegisterDto,
@@ -66,6 +80,7 @@ export class AuthController {
   @Public()
   @Throttle(CREDENTIAL_RATE_LIMIT)
   @HttpCode(HttpStatus.OK)
+  @ApiEndpoint(LOGIN_DOCS)
   @Post(AuthRoute.LOGIN)
   async login(
     @Body() credentials: LoginDto,
@@ -79,6 +94,7 @@ export class AuthController {
   @Public()
   @Throttle(REFRESH_RATE_LIMIT)
   @HttpCode(HttpStatus.OK)
+  @ApiEndpoint(REFRESH_DOCS)
   @Post(AuthRoute.REFRESH)
   async refresh(
     @Req() request: Request,
@@ -98,6 +114,7 @@ export class AuthController {
 
   @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiEndpoint(LOGOUT_DOCS)
   @Post(AuthRoute.LOGOUT)
   async logout(
     @Req() request: Request,
@@ -110,6 +127,7 @@ export class AuthController {
     clearSessionCookies(response, this.secureCookies);
   }
 
+  @ApiEndpoint(ME_DOCS)
   @Get(AuthRoute.ME)
   me(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
     return user;

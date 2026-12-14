@@ -46,3 +46,8 @@ export const presentResult = (
 
   return result.receipt;
 };
+
+export const describeMoneyRequest = (
+  { requestId, actorId, operation }: MoneyRequest,
+  details: { attempt: number } | { error: string },
+) => ({ requestId, actorId, operation, ...details });

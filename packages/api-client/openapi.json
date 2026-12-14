@@ -1,0 +1,2484 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/auth/csrf": {
+      "get": {
+        "description": "Also sets the csrf_token cookie that the token must match.",
+        "operationId": "AuthController_issueCsrfToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Issue a CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfTokenDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Issue a CSRF token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "description": "Sets the access_token and refresh_token cookies. 10 requests per minute.",
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Register a user with an empty wallet and sign in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR, BAD_USER_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "BAD_USER_INPUT": {
+                    "value": {
+                      "code": "BAD_USER_INPUT",
+                      "message": "Please check your input data.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "EMAIL_UNAVAILABLE": {
+                    "value": {
+                      "code": "EMAIL_UNAVAILABLE",
+                      "message": "This email cannot be used.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrfToken": []
+          }
+        ],
+        "summary": "Register a user with an empty wallet and sign in",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "description": "Sets the access_token and refresh_token cookies. 10 requests per minute.",
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sign in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR, BAD_USER_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "BAD_USER_INPUT": {
+                    "value": {
+                      "code": "BAD_USER_INPUT",
+                      "message": "Please check your input data.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "INVALID_CREDENTIALS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_CREDENTIALS": {
+                    "value": {
+                      "code": "INVALID_CREDENTIALS",
+                      "message": "Email or password is incorrect.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrfToken": []
+          }
+        ],
+        "summary": "Sign in",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Each refresh token works once. Reusing an old one revokes its session, so never send two refresh requests at the same time.",
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Replace both session cookies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "refreshCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Replace both session cookies",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "description": "Takes effect immediately and succeeds without a session too.",
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Revoke the current session"
+          },
+          "403": {
+            "description": "FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrfToken": []
+          }
+        ],
+        "summary": "Revoke the current session",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read the signed-in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "Read the signed-in user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Check that PostgreSQL answers",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/wallet": {
+      "get": {
+        "operationId": "WalletController_findOwn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Read the own wallet balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "Read the own wallet balance",
+        "tags": [
+          "Wallet"
+        ]
+      }
+    },
+    "/api/v1/wallet/transactions": {
+      "get": {
+        "operationId": "TransactionsController_listOwn",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MoneyOperation"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List own top-ups and transfers, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_FILTER, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_FILTER": {
+                    "value": {
+                      "code": "INVALID_FILTER",
+                      "message": "One or more filters are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "List own top-ups and transfers, newest first",
+        "tags": [
+          "Wallet"
+        ]
+      }
+    },
+    "/api/v1/wallet/topups": {
+      "post": {
+        "description": "Only when DEMO_TOP_UP_ENABLED is true. At most 1000 DEMO per request and 5000 DEMO per UTC day. LIMIT_EXCEEDED is stored for its key. 30 requests per minute.",
+        "operationId": "TransactionsController_topUp",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID of this logical request. Repeat it on retries.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopUpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Add demo funds to the own wallet (sandbox, no real payment)",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this is the stored result of an earlier request.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyReceiptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR, BAD_USER_INPUT, INVALID_AMOUNT, IDEMPOTENCY_KEY_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "BAD_USER_INPUT": {
+                    "value": {
+                      "code": "BAD_USER_INPUT",
+                      "message": "Please check your input data.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "INVALID_AMOUNT": {
+                    "value": {
+                      "code": "INVALID_AMOUNT",
+                      "message": "Enter a valid amount.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REQUIRED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REQUIRED",
+                      "message": "A valid Idempotency-Key header is required.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "DEMO_DISABLED, FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "DEMO_DISABLED": {
+                    "value": {
+                      "code": "DEMO_DISABLED",
+                      "message": "Demo top-ups are turned off.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT, LIMIT_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "This request key was already used with different details.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "LIMIT_EXCEEDED": {
+                    "value": {
+                      "code": "LIMIT_EXCEEDED",
+                      "message": "This amount exceeds the allowed limit.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "RETRY_LATER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RETRY_LATER": {
+                    "value": {
+                      "code": "RETRY_LATER",
+                      "message": "The service is busy. Please try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Add demo funds to the own wallet (sandbox, no real payment)",
+        "tags": [
+          "Wallet"
+        ]
+      }
+    },
+    "/api/v1/wallet/transfers": {
+      "post": {
+        "description": "The sender is always the signed-in user. RECIPIENT_UNAVAILABLE, INSUFFICIENT_FUNDS and BALANCE_LIMIT are stored for their key. 30 requests per minute.",
+        "operationId": "TransactionsController_transfer",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "UUID of this logical request. Repeat it on retries.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Send demo funds to another user",
+            "headers": {
+              "Idempotency-Replayed": {
+                "description": "true when this is the stored result of an earlier request.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MoneyReceiptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR, BAD_USER_INPUT, INVALID_AMOUNT, IDEMPOTENCY_KEY_REQUIRED, SELF_TRANSFER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "BAD_USER_INPUT": {
+                    "value": {
+                      "code": "BAD_USER_INPUT",
+                      "message": "Please check your input data.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "INVALID_AMOUNT": {
+                    "value": {
+                      "code": "INVALID_AMOUNT",
+                      "message": "Enter a valid amount.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "IDEMPOTENCY_KEY_REQUIRED": {
+                    "value": {
+                      "code": "IDEMPOTENCY_KEY_REQUIRED",
+                      "message": "A valid Idempotency-Key header is required.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "SELF_TRANSFER": {
+                    "value": {
+                      "code": "SELF_TRANSFER",
+                      "message": "You cannot send funds to yourself.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "CSRF_INVALID": {
+                    "value": {
+                      "code": "CSRF_INVALID",
+                      "message": "Your request could not be verified. Please refresh and try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "RECIPIENT_UNAVAILABLE, NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RECIPIENT_UNAVAILABLE": {
+                    "value": {
+                      "code": "RECIPIENT_UNAVAILABLE",
+                      "message": "This recipient cannot receive funds.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_CONFLICT, INSUFFICIENT_FUNDS, BALANCE_LIMIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "This request key was already used with different details.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "INSUFFICIENT_FUNDS": {
+                    "value": {
+                      "code": "INSUFFICIENT_FUNDS",
+                      "message": "Your balance is too low for this amount.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "BALANCE_LIMIT": {
+                    "value": {
+                      "code": "BALANCE_LIMIT",
+                      "message": "The recipient's wallet cannot hold this amount.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "RETRY_LATER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RETRY_LATER": {
+                    "value": {
+                      "code": "RETRY_LATER",
+                      "message": "The service is busy. Please try again.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "summary": "Send demo funds to another user",
+        "tags": [
+          "Wallet"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "description": "Every read is stored as an audit event.",
+        "operationId": "AdminController_listUsers",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UserStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List users with their wallet balance, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_FILTER, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_FILTER": {
+                    "value": {
+                      "code": "INVALID_FILTER",
+                      "message": "One or more filters are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "List users with their wallet balance, newest first",
+        "tags": [
+          "Administration (read-only)"
+        ]
+      }
+    },
+    "/api/v1/admin/transactions": {
+      "get": {
+        "description": "Every read is stored as an audit event.",
+        "operationId": "AdminController_listTransactions",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MoneyOperation"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List all transactions, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_FILTER, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_FILTER": {
+                    "value": {
+                      "code": "INVALID_FILTER",
+                      "message": "One or more filters are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "List all transactions, newest first",
+        "tags": [
+          "Administration (read-only)"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "GiftCard demo wallet API",
+    "description": "Demo wallet with fictional DEMO money. No real payment takes place.\n\n**Amounts** are strings of minor units: `\"10000\"` is 100.00 DEMO.\n\n**Try it here:** 1. Run `GET /api/v1/auth/csrf` and copy `csrfToken`. 2. Select **Authorize** and paste it under `csrfToken`. 3. Register or log in. The browser stores and sends the HttpOnly session cookies by itself, so leave the two cookie fields empty.\n\nRunning `/auth/csrf` again replaces the token, so authorize again afterwards.\n\n**Other HTTP clients** must keep cookies and, for POST requests, send an allowed `Origin` header and the token as `X-CSRF-Token`.\n\n**Retries:** money requests need an `Idempotency-Key`. After a timeout or 503, repeat the same key and body. Use a new key only for a new intention.\n\n**Errors** always have the shape of `ErrorResponseDto`. A JSON body over 16 KB is answered with status 413.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "accessCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "access_token",
+        "description": "Set by register, login and refresh. Leave empty here."
+      },
+      "refreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token",
+        "description": "Set by register, login and refresh. Leave empty here."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "csrfToken from GET /api/v1/auth/csrf."
+      }
+    },
+    "schemas": {
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "UNAUTHENTICATED",
+          "INVALID_CREDENTIALS",
+          "INVALID_SESSION",
+          "INVALID_TOKEN",
+          "FORBIDDEN",
+          "CSRF_INVALID",
+          "DEMO_DISABLED",
+          "INSUFFICIENT_ROLE",
+          "INVALID_ROLE",
+          "NOT_FOUND",
+          "USER_NOT_FOUND",
+          "RECORD_NOT_FOUND",
+          "RECIPIENT_UNAVAILABLE",
+          "CONFLICT",
+          "IDEMPOTENCY_CONFLICT",
+          "LIMIT_EXCEEDED",
+          "INSUFFICIENT_FUNDS",
+          "BALANCE_LIMIT",
+          "DUPLICATE_ENTRY",
+          "EMAIL_ALREADY_EXISTS",
+          "EMAIL_UNAVAILABLE",
+          "USERNAME_TAKEN",
+          "BAD_USER_INPUT",
+          "VALIDATION_ERROR",
+          "REQUIRED_FIELD",
+          "INVALID_FORMAT",
+          "INVALID_AMOUNT",
+          "INVALID_FILTER",
+          "SELF_TRANSFER",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "TOO_MANY_REQUESTS",
+          "RATE_LIMITED",
+          "RATE_LIMIT_EXCEEDED",
+          "INTERNAL_SERVER_ERROR",
+          "DATABASE_ERROR",
+          "RETRY_LATER",
+          "UNKNOWN"
+        ],
+        "description": "Stable code to act on."
+      },
+      "ErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "Stable code to act on.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Safe English text without internal details."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Also sent as X-Request-Id and written to the server log.",
+            "example": "5f0c1c1e-8f0b-4a53-9d3e-0a8f0e6a2b11"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ]
+      },
+      "CsrfTokenDto": {
+        "type": "object",
+        "properties": {
+          "csrfToken": {
+            "type": "string",
+            "description": "Send it as X-CSRF-Token on POST requests."
+          }
+        },
+        "required": [
+          "csrfToken"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test",
+            "description": "Trimmed and lowercased before use."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128,
+            "example": "example-pass-1",
+            "description": "Must contain a digit."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "ADMIN"
+        ]
+      },
+      "CurrentUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test"
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "example": "example-pass-1"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "HealthStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "unavailable"
+        ]
+      },
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HealthStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "Currency": {
+        "type": "string",
+        "enum": [
+          "DEMO"
+        ]
+      },
+      "WalletDto": {
+        "type": "object",
+        "properties": {
+          "balanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Balance in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          }
+        },
+        "required": [
+          "balanceMinor",
+          "currency"
+        ]
+      },
+      "MoneyOperation": {
+        "type": "string",
+        "enum": [
+          "TOP_UP",
+          "TRANSFER"
+        ]
+      },
+      "TransactionStatus": {
+        "type": "string",
+        "enum": [
+          "COMPLETED"
+        ]
+      },
+      "TransactionDirection": {
+        "type": "string",
+        "enum": [
+          "INCOMING",
+          "OUTGOING"
+        ],
+        "description": "Seen from the signed-in user's wallet."
+      },
+      "HistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOperation"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-14T10:00:00.000Z"
+          },
+          "direction": {
+            "description": "Seen from the signed-in user's wallet.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionDirection"
+              }
+            ]
+          }
+        },
+        "required": [
+          "transactionId",
+          "amountMinor",
+          "currency",
+          "status",
+          "type",
+          "createdAt",
+          "direction"
+        ]
+      },
+      "HistoryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send it back as cursor for the next page. null is the end."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "TopUpDto": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,12}$",
+            "example": "10000",
+            "description": "Minor units, 1 to 100000 (1000 DEMO) per request."
+          }
+        },
+        "required": [
+          "amountMinor"
+        ]
+      },
+      "MoneyReceiptDto": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "transactionId",
+          "amountMinor",
+          "currency",
+          "status"
+        ]
+      },
+      "TransferDto": {
+        "type": "object",
+        "properties": {
+          "recipientEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test",
+            "description": "Email of another active user."
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,12}$",
+            "example": "10000",
+            "description": "Minor units, at least 1."
+          }
+        },
+        "required": [
+          "recipientEmail",
+          "amountMinor"
+        ]
+      },
+      "UserStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "DISABLED"
+        ]
+      },
+      "DirectoryWalletDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "balanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Balance in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "balanceMinor",
+          "currency"
+        ]
+      },
+      "DirectoryUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test"
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-14T10:00:00.000Z"
+          },
+          "wallet": {
+            "nullable": true,
+            "description": "null for an administrator.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DirectoryWalletDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "role",
+          "status",
+          "createdAt",
+          "wallet"
+        ]
+      },
+      "DirectoryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryUserDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send it back as cursor for the next page. null is the end."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "LedgerTransactionDto": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionStatus"
+              }
+            ]
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOperation"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-14T10:00:00.000Z"
+          },
+          "sourceWalletId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "null for a top-up."
+          },
+          "destinationWalletId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          }
+        },
+        "required": [
+          "transactionId",
+          "amountMinor",
+          "currency",
+          "status",
+          "type",
+          "createdAt",
+          "sourceWalletId",
+          "destinationWalletId"
+        ]
+      },
+      "LedgerPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerTransactionDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send it back as cursor for the next page. null is the end."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      }
+    }
+  }
+}

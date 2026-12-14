@@ -3,6 +3,8 @@ import { CORS_ALLOWED_HEADERS } from "@common/utils/http.constants";
 import { CORS_EXPOSED_HEADERS } from "@common/utils/http.constants";
 import { JSON_BODY_LIMIT } from "@common/utils/http.constants";
 import { assignRequestId } from "@common/middleware/request-id.middleware";
+import { createRequestLogger } from "@common/middleware/log-request.middleware";
+import { serveDocs } from "@docs/helpers/openapi.helper";
 import { preventCaching } from "@common/middleware/prevent-caching.middleware";
 import { ConfigService } from "@nestjs/config";
 import { CORS_METHODS } from "@common/utils/http.constants";
@@ -20,7 +22,12 @@ export const configureApp = (app: NestExpressApplication): AppConfig => {
 
   if (config.trustProxy) app.set("trust proxy", config.trustProxy);
 
-  app.use(assignRequestId, helmet(), preventCaching);
+  app.use(
+    assignRequestId,
+    createRequestLogger(`/${HealthRoute.ROOT}`),
+    helmet(),
+    preventCaching,
+  );
   app.enableCors({
     origin: config.corsOrigins,
     credentials: true,
@@ -32,6 +39,7 @@ export const configureApp = (app: NestExpressApplication): AppConfig => {
   app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
   app.setGlobalPrefix(API_PREFIX, { exclude: [HealthRoute.ROOT] });
   app.enableShutdownHooks();
+  if (config.docsOrigin) serveDocs(app);
 
   return config;
 };

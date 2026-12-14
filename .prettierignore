@@ -7,6 +7,8 @@ coverage
 out
 package-lock.json
 apps/api/prisma/migrations
+packages/api-client/openapi.json
+packages/api-client/src/generated
 *.tsbuildinfo
 .claude/skills/*
 !.claude/skills/feature

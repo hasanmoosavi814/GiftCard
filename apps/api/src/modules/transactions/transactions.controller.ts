@@ -1,3 +1,11 @@
+import {
+  HISTORY_DOCS,
+  TOP_UP_DOCS,
+  TRANSFER_DOCS,
+} from "@transactions/utils/transactions-docs.constants";
+import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
+import { ApiTags } from "@nestjs/swagger";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { TransactionQueryDto } from "@transactions/dto/transaction-query.dto";
 import { Body, Controller, Get, Post } from "@nestjs/common";
 import { Query, Res } from "@nestjs/common";
@@ -23,6 +31,7 @@ import type { AuthenticatedUser } from "@giftcard/types";
 import type { Response } from "express";
 
 @Roles(Role.USER)
+@ApiTags(DocsTag.WALLET)
 @Controller(WalletRoute.ROOT)
 export class TransactionsController {
   constructor(
@@ -31,6 +40,7 @@ export class TransactionsController {
     private readonly historyService: HistoryService,
   ) {}
 
+  @ApiEndpoint(HISTORY_DOCS)
   @Get(TransactionsRoute.HISTORY)
   listOwn(
     @CurrentUser() user: AuthenticatedUser,
@@ -40,6 +50,7 @@ export class TransactionsController {
   }
 
   @Throttle(MONEY_RATE_LIMIT)
+  @ApiEndpoint(TOP_UP_DOCS)
   @Post(TransactionsRoute.TOP_UPS)
   async topUp(
     @CurrentUser() user: AuthenticatedUser,
@@ -58,6 +69,7 @@ export class TransactionsController {
   }
 
   @Throttle(MONEY_RATE_LIMIT)
+  @ApiEndpoint(TRANSFER_DOCS)
   @Post(TransactionsRoute.TRANSFERS)
   async transfer(
     @CurrentUser() user: AuthenticatedUser,

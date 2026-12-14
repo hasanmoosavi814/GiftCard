@@ -16,6 +16,7 @@
       "@wallet/*": ["./src/modules/wallet/*"],
       "@common/*": ["./src/common/*"],
       "@config/*": ["./src/config/*"],
+      "@docs/*": ["./src/docs/*"],
       "@database/*": ["./src/prisma/*"],
       "@generated/*": ["./src/generated/*"]
     }

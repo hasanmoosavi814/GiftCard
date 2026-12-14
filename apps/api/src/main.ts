@@ -1,3 +1,4 @@
+import { createLogger } from "@common/helpers/logger.helper";
 import { configureApp } from "@/configure-app";
 import { LISTEN_HOST } from "@common/utils/http.constants";
 import { NestFactory } from "@nestjs/core";
@@ -11,7 +12,7 @@ import "reflect-metadata";
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
-    logger: ["error", "warn", "log"],
+    logger: createLogger(),
   });
   const { port, corsOrigins, isProduction } = configureApp(app);
 
