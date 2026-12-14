@@ -40,6 +40,7 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: postgresql://giftcard:giftcard@localhost:5432/giftcard_ci?schema=public
       DATABASE_URL_UNPOOLED: postgresql://giftcard:giftcard@localhost:5432/giftcard_ci?schema=public
+      TEST_DATABASE_URL: postgresql://giftcard:giftcard@localhost:5432/giftcard_ci?schema=public
       JWT_SECRET: ci-only-access-secret-never-used-outside-tests
       JWT_REFRESH_SECRET: ci-only-refresh-secret-never-used-outside-tests
       CORS_ORIGINS: http://localhost:3000
@@ -69,13 +70,10 @@ jobs:
         run: npm run lint
       - name: Type check
         run: npm run typecheck
-      - name: Run existing test tasks
+      - name: Run tests against isolated PostgreSQL
         run: npm run test
       - name: Build workspaces
         run: npm run build
-      - name: Record test coverage limit
-        run: |
-          echo "::notice::The starter API test task is a placeholder. This run does not certify wallet behavior or concurrency."
 
   containers:
     name: Docker build and startup
