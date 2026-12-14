@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "GiftCard NestJS",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "strictPropertyInitialization": false,
+    "isolatedModules": false,
+    "declaration": false,
+    "declarationMap": false,
+    // Off on purpose: `nest build` wipes dist/ but not the .tsbuildinfo, so an
+    // incremental rebuild would consider the deleted output up to date and
+    // emit nothing.
+    "incremental": false
+  }
+}

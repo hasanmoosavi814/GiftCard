@@ -1,0 +1,72 @@
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+x-database-env: &database-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-giftcard}:${POSTGRES_PASSWORD:-giftcard}@postgres:5432/${POSTGRES_DB:-giftcard}?schema=public
+  DATABASE_URL_UNPOOLED: postgresql://${POSTGRES_USER:-giftcard}:${POSTGRES_PASSWORD:-giftcard}@postgres:5432/${POSTGRES_DB:-giftcard}?schema=public
+
+services:
+  migrate:
+    image: giftcard-api:local
+    build: *api-build
+    init: true
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: *database-env
+    command:
+      ["node", "/repo/node_modules/prisma/build/index.js", "migrate", "deploy"]
+    healthcheck:
+      disable: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  api:
+    image: giftcard-api:local
+    build: *api-build
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *database-env
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required for the app stack}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required for the app stack}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      GRAPHQL_PLAYGROUND: "false"
+    ports:
+      - "127.0.0.1:${API_PORT:-4000}:4000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  front:
+    image: giftcard-front:local
+    build:
+      context: .
+      dockerfile: apps/front/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}
+    init: true
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-3000}:3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]

@@ -1,0 +1,35 @@
+{
+  "name": "@giftcard/config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix --max-warnings=0",
+    "clean": "rimraf dist .turbo *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@giftcard/types": "*"
+  },
+  "devDependencies": {
+    "@giftcard/eslint-config": "*",
+    "@giftcard/typescript-config": "*",
+    "eslint": "^9.39.5",
+    "rimraf": "^6.1.3",
+    "typescript": "^6.0.3"
+  }
+}

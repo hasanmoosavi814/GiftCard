@@ -1,0 +1,95 @@
+GiftCard - Digital Wallet Technical Assessment
+Candidate: Hasan Moosavi (حسن موسوی)
+Repository: https://github.com/hasanmoosavi814/GiftCard
+
+STATUS
+This is the monorepo foundation, not a completed wallet assessment. The API
+starts with configuration, PostgreSQL and input-validation infrastructure.
+Wallet/auth/admin features, Swagger and sensitive backend tests are pending.
+No real payment gateway or gift-card issuance is in scope.
+
+ARCHITECTURE
+- npm workspaces/Turborepo, strict TypeScript and @giftcard/* private packages.
+- apps/api: one NestJS process, Prisma 7 with pg adapter, one PostgreSQL database.
+- apps/front: Next.js standalone output; English /en and Arabic /ar with RTL.
+- packages/*: shared types/config/validation/UI and TypeScript/ESLint tooling.
+- Target wallet contract: REST under /api/v1 and Swagger /docs, pending implementation.
+- Generic reusable infrastructure remains; previous product/order contracts,
+  business seed, project artwork and unrelated workspace configuration are removed.
+
+PLANNED MONEY DECISIONS
+USD integer minor units, PostgreSQL BIGINT and JSON digit strings; no floats.
+Atomic debit/credit/ledger/audit/idempotent response; deterministic row locks;
+database CHECKs for nonnegative balances; actor/operation/key uniqueness bound
+to a canonical request hash. Real PostgreSQL concurrency, rollback and restart
+replay tests are required before the wallet is considered complete.
+
+LOCAL SETUP
+Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
+1. Run npm ci in the repository root.
+2. Copy .env.example to .env if you do not already have a local env. Configure
+   both database URLs for the local assessment DB, never a shared live database.
+3. Set two independent JWT secrets (at least 32 characters) using:
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+4. npm run db:up starts only PostgreSQL on 127.0.0.1:5433. It does not require
+   JWT secrets. Development DB credentials in .env.example are local examples.
+5. npm run db:generate generates Prisma client. npm run db:migrate creates
+   named development migrations; npm run db:deploy applies committed migrations.
+6. npm run dev starts both apps; dev:api and dev:front target individual apps.
+
+DOCKER
+npm run docker:build builds both app images.
+npm run docker:up builds and starts the full stack, waiting for health checks.
+npm run docker:down removes its containers/network and keeps the database volume.
+The full stack combines compose.yaml and compose.apps.yaml. A one-shot migrate
+service finishes before API startup; the frontend waits for the API listener.
+Published app ports bind to loopback: API 4000, frontend 3000 by default.
+API_PORT, FRONT_PORT and POSTGRES_PORT can select other host ports.
+The project uses its own giftcard Compose volume; existing external volumes
+are neither deleted nor migrated. Never use db:reset on data you need.
+Application containers run as a non-root user. The API image includes Prisma
+CLI/build tooling to support the migration job; further image slimming can
+separate a dedicated migrator after the domain is implemented.
+API Docker health currently checks the TCP listener, not ongoing DB readiness.
+Frontend health checks /en; CI checks /en and /ar. HTTP health endpoints remain
+future application work.
+Only NEXT_PUBLIC_API_URL is provided as a public frontend build argument;
+default http://localhost:4000/api/v1 is for local demos. Private env/secrets,
+Git metadata, Markdown and local caches are excluded from the build context.
+The API currently has no wallet routes; do not interpret startup as task completion.
+
+CI
+.github/workflows/ci.yml runs on develop pushes, PRs to main/develop,
+manual dispatch, and as reusable verification for main releases.
+It checks publication policy, installs the lockfile with pinned npm, generates
+Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/existing
+test tasks and builds. It then builds both images and starts a fresh isolated
+Docker stack with migration/health checks and both frontend locales.
+The API test command is still a placeholder; the frontend currently has no
+test files. A successful foundation pipeline is not wallet test coverage.
+Future wallet implementation must add actual backend suites to the test tasks.
+
+CD - GHCR
+.github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
+or manual dispatch on main/tags. All CI checks and Docker startup must pass
+before publication. PR/develop runs never publish images.
+Images:
+  ghcr.io/hasanmoosavi814/giftcard-api:sha-COMMIT_SHA
+  ghcr.io/hasanmoosavi814/giftcard-front:sha-COMMIT_SHA
+Main builds also get :main; v1.2.3-style tags get the matching version tag.
+Digests are recorded in the run summary. GHCR uses GITHUB_TOKEN with package
+write permission only in publication jobs; no Docker Hub secret is required.
+Set repository Actions variable NEXT_PUBLIC_API_URL to the browser-visible API
+URL before building images for another environment. It is fixed at build time.
+This pipeline publishes images; no server deployment is configured.
+GitHub Actions must be enabled and repository/package policy must permit
+GITHUB_TOKEN publication. Pinned action commits and base-image digests receive
+weekly Dependabot updates targeting develop.
+
+REPOSITORY POLICY
+All .md files, private env, generated build outputs, credentials and local agent
+tooling stay ignored. This extensionless README carries delivery instructions.
+npm run check:repository rejects forbidden tracked paths and former-project
+identity before CI proceeds. Source starts with independent history: main is
+the initial empty baseline; development changes go to develop and a PR to main.
+The repository owner reviews/merges that PR; automation does not merge it.

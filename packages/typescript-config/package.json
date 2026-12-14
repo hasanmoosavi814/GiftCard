@@ -1,0 +1,16 @@
+{
+  "name": "@giftcard/typescript-config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "files": [
+    "base.json",
+    "nextjs.json",
+    "nestjs.json",
+    "library.json",
+    "react-library.json"
+  ]
+}
