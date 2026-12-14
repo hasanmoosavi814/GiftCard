@@ -17,6 +17,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "dotenv -e ../../.env -c -- prisma migrate dev",
     "prisma:deploy": "dotenv -e ../../.env -c -- prisma migrate deploy",
+    "db:provision": "dotenv -e ../../.env -c -- tsx src/scripts/provision-runtime-role.ts",
     "prisma:reset": "dotenv -e ../../.env -c -- prisma migrate reset --force",
     "prisma:studio": "dotenv -e ../../.env -c -- prisma studio",
     "lint:staged": "eslint --fix --max-warnings=0 --no-warn-ignored",

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createAdmin } from "@auth/helpers/create-admin.helper";
-import { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import { BrowserClient, PASSWORD, uniqueEmail } from "./browser-client";
 import { createWallet, postTopUp } from "./fixtures";
@@ -13,6 +13,7 @@ import {
   transfer,
   type WalletOwner,
 } from "./money-client";
+import { createOwnerClient } from "./owner-client";
 import { startTestApp } from "./test-app";
 
 type Item = Record<string, unknown>;
@@ -24,7 +25,7 @@ const MAX_PAGES = 100;
 
 describe("history and admin reads", () => {
   let app: INestApplication;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let url: string;
   let admin: BrowserClient;
   let adminId: string;
@@ -70,7 +71,7 @@ describe("history and admin reads", () => {
 
   beforeAll(async () => {
     ({ app, url } = await startTestApp());
-    prisma = app.get(PrismaService);
+    prisma = createOwnerClient();
 
     const email = uniqueEmail();
     await createAdmin({ ADMIN_EMAIL: email, ADMIN_PASSWORD: PASSWORD });
@@ -83,7 +84,10 @@ describe("history and admin reads", () => {
     adminId = String(login.json.id);
   });
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
 
   describe("own history", () => {
     it("shows one transfer from each side and hides it from others", async () => {

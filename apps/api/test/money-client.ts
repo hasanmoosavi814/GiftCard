@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import type { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import { type BrowserClient, registerClient } from "./browser-client";
 
@@ -30,7 +30,7 @@ export const transfer = (
   );
 
 export const openWallet = async (
-  prisma: PrismaService,
+  prisma: PrismaClient,
   url: string,
   amountMinor?: string,
 ): Promise<WalletOwner> => {

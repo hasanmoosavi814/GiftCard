@@ -3,18 +3,19 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
-import { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import { createWallet, postTopUp } from "./fixtures";
+import { createOwnerClient } from "./owner-client";
 import { runPrismaCli } from "./prisma-cli";
 
 const REQUEST_HASH = "a".repeat(64);
 
 describe("database foundation", () => {
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
 
   beforeAll(async () => {
-    prisma = new PrismaService();
+    prisma = createOwnerClient();
     await prisma.$connect();
   });
 

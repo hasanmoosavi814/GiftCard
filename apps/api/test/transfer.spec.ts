@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
-import { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import { uniqueEmail } from "./browser-client";
 import {
@@ -12,6 +12,7 @@ import {
   transfer,
   type WalletOwner,
 } from "./money-client";
+import { createOwnerClient } from "./owner-client";
 import { startTestApp } from "./test-app";
 
 const IDENTICAL_REQUESTS = 20;
@@ -19,15 +20,18 @@ const TRANSFERS_PER_DIRECTION = 10;
 
 describe("transfers", () => {
   let app: INestApplication;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let url: string;
 
   beforeAll(async () => {
     ({ app, url } = await startTestApp());
-    prisma = app.get(PrismaService);
+    prisma = createOwnerClient();
   });
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
 
   const openWallet = (amountMinor?: string) =>
     openWalletFor(prisma, url, amountMinor);
@@ -64,7 +68,7 @@ describe("transfers", () => {
   ) => {
     await prisma.$executeRaw`CREATE SEQUENCE injected_failures`;
     await prisma.$executeRawUnsafe(
-      `CREATE FUNCTION fail_transfer_for_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW."walletId" = '${walletId}' AND nextval('injected_failures') <= ${failures} THEN RAISE EXCEPTION 'injected failure' USING ERRCODE = '${sqlState}'; END IF; RETURN NEW; END; $$`,
+      `CREATE FUNCTION fail_transfer_for_test() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN IF NEW."walletId" = '${walletId}' AND nextval('injected_failures') <= ${failures} THEN RAISE EXCEPTION 'injected failure' USING ERRCODE = '${sqlState}'; END IF; RETURN NEW; END; $$`,
     );
     await prisma.$executeRaw`CREATE TRIGGER fail_transfer_for_test BEFORE INSERT ON "LedgerEntry" FOR EACH ROW EXECUTE FUNCTION fail_transfer_for_test()`;
 
