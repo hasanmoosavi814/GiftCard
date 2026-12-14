@@ -57,7 +57,7 @@
       "npm run lint:staged --workspace=@giftcard/front --",
       "prettier --write"
     ],
-    "apps/api/{src,prisma}/**/*.ts": [
+    "apps/api/{src,prisma,test}/**/*.ts": [
       "npm run lint:staged --workspace=@giftcard/api --",
       "prettier --write"
     ],

@@ -3,9 +3,10 @@ Candidate: Hasan Moosavi (حسن موسوی)
 Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
-This is the monorepo foundation, not a completed wallet assessment. The API
-starts with configuration, PostgreSQL and input-validation infrastructure.
-Wallet/auth/admin features, Swagger and sensitive backend tests are pending.
+This is the monorepo and database foundation, not a completed wallet assessment.
+The API starts with configuration, PostgreSQL, input validation and GET /health.
+The wallet schema, its database constraints and their tests are in place.
+Wallet/auth/admin routes, Swagger and money-movement tests are pending.
 No real payment gateway or gift-card issuance is in scope.
 
 ARCHITECTURE
@@ -17,12 +18,28 @@ ARCHITECTURE
 - Generic reusable infrastructure remains; previous product/order contracts,
   business seed, project artwork and unrelated workspace configuration are removed.
 
-PLANNED MONEY DECISIONS
-USD integer minor units, PostgreSQL BIGINT and JSON digit strings; no floats.
-Atomic debit/credit/ledger/audit/idempotent response; deterministic row locks;
-database CHECKs for nonnegative balances; actor/operation/key uniqueness bound
-to a canonical request hash. Real PostgreSQL concurrency, rollback and restart
-replay tests are required before the wallet is considered complete.
+DATABASE FOUNDATION
+Tables: User, Wallet, Session, FinancialTransaction, LedgerEntry,
+IdempotencyRecord and AuditEvent, created by apps/api/prisma/migrations.
+Money is the fictional DEMO currency in integer minor units with two decimals:
+"1250" means 12.50 DEMO. PostgreSQL stores BIGINT, JSON carries digit strings and
+floats are never used. An amount or a balance is at most 1000000000000.
+PostgreSQL itself rejects:
+- an email that is duplicated, not lowercase or contains whitespace;
+- a second wallet for a user, and any reference to a missing record;
+- a balance below zero or above the maximum, and a transaction below 1;
+- a transfer without a source or to the same wallet, a top-up with a source;
+- a second ledger entry for the same transaction and wallet;
+- a repeated idempotency key for the same actor and operation;
+- changing or deleting transactions, ledger entries and audit events, and
+  deleting idempotency records or any user or wallet that has history.
+The append-only rules also block TRUNCATE. To empty a local database, use
+npm run db:reset, which deletes its Docker volume.
+
+PLANNED MONEY MOVEMENT
+Atomic debit/credit/ledger/audit/idempotent response with deterministic row
+locks and a canonical request hash. Real PostgreSQL concurrency, rollback and
+restart replay tests are required before the wallet is considered complete.
 
 LOCAL SETUP
 Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
@@ -35,14 +52,19 @@ Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
    JWT secrets. Development DB credentials in .env.example are local examples.
 5. npm run db:generate generates Prisma client. npm run db:migrate creates
    named development migrations; npm run db:deploy applies committed migrations.
+   Both commands use the database in .env: check that it is the local one.
 6. npm run dev starts both apps; dev:api and dev:front target individual apps.
+7. npm run test needs the PostgreSQL from step 4. It creates a temporary database,
+   applies every migration to it and drops it afterwards; the database in .env is
+   never used. Set TEST_DATABASE_URL for another local server, for example when
+   POSTGRES_PORT is not 5433. Non-local hosts are refused.
 
 DOCKER
 npm run docker:build builds both app images.
 npm run docker:up builds and starts the full stack, waiting for health checks.
 npm run docker:down removes its containers/network and keeps the database volume.
 The full stack combines compose.yaml and compose.apps.yaml. A one-shot migrate
-service finishes before API startup; the frontend waits for the API listener.
+service finishes before API startup; the frontend waits for a healthy API.
 Published app ports bind to loopback: API 4000, frontend 3000 by default.
 API_PORT, FRONT_PORT and POSTGRES_PORT can select other host ports.
 The project uses its own giftcard Compose volume; existing external volumes
@@ -50,9 +72,9 @@ are neither deleted nor migrated. Never use db:reset on data you need.
 Application containers run as a non-root user. The API image includes Prisma
 CLI/build tooling to support the migration job; further image slimming can
 separate a dedicated migrator after the domain is implemented.
-API Docker health currently checks the TCP listener, not ongoing DB readiness.
-Frontend health checks /en; CI checks /en and /ar. HTTP health endpoints remain
-future application work.
+API Docker health calls GET /health, which queries PostgreSQL: 200 {"status":"ok"}
+or 503 {"status":"unavailable"}, never connection details.
+Frontend health checks /en; CI checks /en and /ar.
 Only NEXT_PUBLIC_API_URL is provided as a public frontend build argument;
 default http://localhost:4000/api/v1 is for local demos. Private env/secrets,
 Git metadata, Markdown and local caches are excluded from the build context.
@@ -62,12 +84,12 @@ CI
 .github/workflows/ci.yml runs on develop pushes, PRs to main/develop,
 manual dispatch, and as reusable verification for main releases.
 It checks publication policy, installs the lockfile with pinned npm, generates
-Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/existing
-test tasks and builds. It then builds both images and starts a fresh isolated
+Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/tests
+and builds. It then builds both images and starts a fresh isolated
 Docker stack with migration/health checks and both frontend locales.
-The API test command is still a placeholder; the frontend currently has no
-test files. A successful foundation pipeline is not wallet test coverage.
-Future wallet implementation must add actual backend suites to the test tasks.
+API tests cover migrations, database constraints, amount parsing and health.
+The frontend currently has no test files. A successful foundation pipeline does
+not cover money movement; those suites arrive with the wallet features.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,

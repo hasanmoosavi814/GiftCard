@@ -1,12 +1,15 @@
 import { z } from "zod";
 import { APP_ROLES } from "@giftcard/types";
 
+const MAX_EMAIL_LENGTH = 254;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const emailSchema = z
   .string()
   .trim()
+  .toLowerCase()
   .min(1, "Email is required!")
+  .max(MAX_EMAIL_LENGTH, "Email is not correct!")
   .refine((v) => emailRegex.test(v), "Email is not correct!");
 
 export const passwordSchema = z
