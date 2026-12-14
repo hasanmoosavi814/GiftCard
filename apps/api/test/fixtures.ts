@@ -15,3 +15,25 @@ export const createWallet = async (prisma: PrismaService, balance = 0n) => {
 
   return { userId: user.id, email: user.email, walletId: user.wallet.id };
 };
+
+export const postTopUp = (
+  prisma: PrismaService,
+  walletId: string,
+  amount: bigint,
+  createdAt = new Date(),
+) =>
+  prisma.financialTransaction.create({
+    data: {
+      type: "TOP_UP",
+      destinationWalletId: walletId,
+      amount,
+      createdAt,
+      ledgerEntries: {
+        create: [
+          { walletId, amount, balanceAfter: amount },
+          { systemAccount: "DEMO_ISSUANCE", amount: -amount },
+        ],
+      },
+    },
+    select: { id: true },
+  });

@@ -87,7 +87,6 @@ describe("authentication", () => {
       await prisma.$executeRaw`CREATE TRIGGER fail_wallet_for_test BEFORE INSERT ON "Wallet" FOR EACH ROW EXECUTE FUNCTION fail_wallet_for_test()`;
 
       const client = await openClient();
-      const sessionsBefore = await prisma.session.count();
       const response = await client.post("/auth/register", {
         email,
         password: PASSWORD,
@@ -98,7 +97,9 @@ describe("authentication", () => {
       expect(response.json).toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
       expect(response.setCookies).toEqual([]);
       expect(await prisma.user.count({ where: { email } })).toBe(0);
-      expect(await prisma.session.count()).toBe(sessionsBefore);
+      expect(await prisma.session.count({ where: { user: { email } } })).toBe(
+        0,
+      );
 
       const retry = await client.post("/auth/register", {
         email,

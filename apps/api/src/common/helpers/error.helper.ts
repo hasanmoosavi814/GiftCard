@@ -1,4 +1,6 @@
 import { ERROR_CODE_BY_CLIENT_STATUS } from "@common/utils/error.constants";
+import { RETRYABLE_DATABASE_CODES } from "@common/utils/error.constants";
+import { databaseErrorSchema } from "@common/schemas/driver-error.schema";
 import { NON_ERROR_DESCRIPTION } from "@common/utils/error.constants";
 import { STACK_FRAME_PATTERN } from "@common/utils/error.constants";
 import { PrismaErrorCode } from "@common/enums/prisma-error-code.enum";
@@ -30,16 +32,35 @@ export const classifyError = (exception: unknown): ClassifiedError => {
   };
 };
 
-export const describeErrorSafely = (exception: unknown): string => {
-  if (!(exception instanceof Error)) return NON_ERROR_DESCRIPTION;
+const findRootError = (exception: unknown): unknown =>
+  exception instanceof AppError && exception.cause
+    ? exception.cause
+    : exception;
 
-  const driverCode = "code" in exception ? ` ${String(exception.code)}` : "";
-  const frames = (exception.stack ?? "")
+export const describeErrorSafely = (exception: unknown): string => {
+  const error = findRootError(exception);
+  if (!(error instanceof Error)) return NON_ERROR_DESCRIPTION;
+
+  const driverCode = "code" in error ? ` ${String(error.code)}` : "";
+  const frames = (error.stack ?? "")
     .split("\n")
     .filter((line) => STACK_FRAME_PATTERN.test(line));
-  return [`${exception.name}${driverCode}`, ...frames].join("\n");
+  return [`${error.name}${driverCode}`, ...frames].join("\n");
 };
 
 export const isUniqueViolation = (exception: unknown): boolean =>
   exception instanceof Prisma.PrismaClientKnownRequestError &&
   exception.code === String(PrismaErrorCode.UNIQUE_VIOLATION);
+
+export const isRetryableDatabaseError = (exception: unknown): boolean => {
+  const prismaCode =
+    exception instanceof Prisma.PrismaClientKnownRequestError
+      ? exception.code
+      : "";
+  const postgresCode = databaseErrorSchema.safeParse(exception).data ?? "";
+
+  return (
+    RETRYABLE_DATABASE_CODES.includes(prismaCode) ||
+    RETRYABLE_DATABASE_CODES.includes(postgresCode)
+  );
+};

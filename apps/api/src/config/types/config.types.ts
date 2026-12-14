@@ -11,6 +11,7 @@ export type AppConfig = {
   isProduction: boolean;
   secureCookies: boolean;
   corsOrigins: string[];
+  demoTopUpEnabled: boolean;
 };
 
 export type JwtConfig = {

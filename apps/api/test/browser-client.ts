@@ -21,8 +21,8 @@ export class BrowserClient {
 
   constructor(private readonly url: string) {}
 
-  clone(): BrowserClient {
-    const copy = new BrowserClient(this.url);
+  clone(url = this.url): BrowserClient {
+    const copy = new BrowserClient(url);
     for (const [name, value] of this.cookies) copy.cookies.set(name, value);
     copy.csrfToken = this.csrfToken;
     return copy;
@@ -84,3 +84,14 @@ export class BrowserClient {
     };
   }
 }
+
+export const registerClient = async (url: string) => {
+  const client = await new BrowserClient(url).fetchCsrfToken();
+  const { status, json } = await client.post("/auth/register", {
+    email: uniqueEmail(),
+    password: PASSWORD,
+  });
+  if (status !== 201) throw new Error(`Registration failed with ${status}.`);
+
+  return { client, userId: String(json.id) };
+};

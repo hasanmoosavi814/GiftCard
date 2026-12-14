@@ -1,0 +1,40 @@
+import { Body, Controller, Post, Res } from "@nestjs/common";
+import { CurrentUser, Roles } from "@auth";
+import { MONEY_RATE_LIMIT } from "@transactions/utils/transactions.constants";
+import { TransactionsRoute } from "@transactions/enums/transactions-route.enum";
+import { IdempotencyKey } from "@transactions/decorators/idempotency-key.decorator";
+import { presentResult } from "@transactions/helpers/outcome.helper";
+import { TopUpService } from "@transactions/top-up.service";
+import { WalletRoute } from "@wallet";
+import { RequestId } from "@common/decorators/request-id.decorator";
+import { TopUpDto } from "@transactions/dto/top-up.dto";
+import { Throttle } from "@nestjs/throttler";
+import { Role } from "@generated/prisma/enums";
+
+import type { MoneyReceipt } from "@transactions/types/transactions.types";
+import type { AuthenticatedUser } from "@giftcard/types";
+import type { Response } from "express";
+
+@Roles(Role.USER)
+@Controller(WalletRoute.ROOT)
+export class TransactionsController {
+  constructor(private readonly topUpService: TopUpService) {}
+
+  @Throttle(MONEY_RATE_LIMIT)
+  @Post(TransactionsRoute.TOP_UPS)
+  async topUp(
+    @CurrentUser() user: AuthenticatedUser,
+    @IdempotencyKey() idempotencyKey: string,
+    @RequestId() requestId: string,
+    @Body() { amountMinor }: TopUpDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<MoneyReceipt> {
+    const result = await this.topUpService.topUp({
+      actorId: user.id,
+      idempotencyKey,
+      requestId,
+      amountMinor,
+    });
+    return presentResult(response, result);
+  }
+}

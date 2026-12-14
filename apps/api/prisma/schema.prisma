@@ -27,6 +27,10 @@ enum MoneyOperation {
   TRANSFER
 }
 
+enum SystemAccount {
+  DEMO_ISSUANCE
+}
+
 enum AuditOutcome {
   SUCCESS
   REJECTED
@@ -92,22 +96,24 @@ model FinancialTransaction {
   auditEvents       AuditEvent[]
 
   @@index([sourceWalletId])
-  @@index([destinationWalletId])
+  @@index([destinationWalletId, type, createdAt])
   @@index([createdAt, id])
 }
 
 model LedgerEntry {
-  id            String   @id @default(uuid()) @db.Uuid
-  transactionId String   @db.Uuid
-  walletId      String   @db.Uuid
+  id            String         @id @default(uuid()) @db.Uuid
+  transactionId String         @db.Uuid
+  walletId      String?        @db.Uuid
+  systemAccount SystemAccount?
   amount        BigInt
-  balanceAfter  BigInt
-  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  balanceAfter  BigInt?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
 
   transaction FinancialTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
-  wallet      Wallet               @relation(fields: [walletId], references: [id], onDelete: Restrict)
+  wallet      Wallet?              @relation(fields: [walletId], references: [id], onDelete: Restrict)
 
   @@unique([transactionId, walletId])
+  @@unique([transactionId, systemAccount])
   @@index([walletId, createdAt, id])
 }
 

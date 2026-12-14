@@ -1,0 +1,5 @@
+export enum PostgresErrorCode {
+  SERIALIZATION_FAILURE = "40001",
+  DEADLOCK_DETECTED = "40P01",
+  LOCK_NOT_AVAILABLE = "55P03",
+}
