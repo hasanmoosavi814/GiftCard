@@ -1,4 +1,5 @@
 import { ERROR_CODE_BY_CLIENT_STATUS } from "@common/utils/error.constants";
+import { TRANSACTION_CONFLICT_CODES } from "@common/utils/error.constants";
 import { RETRYABLE_DATABASE_CODES } from "@common/utils/error.constants";
 import { databaseErrorSchema } from "@common/schemas/driver-error.schema";
 import { NON_ERROR_DESCRIPTION } from "@common/utils/error.constants";
@@ -52,15 +53,19 @@ export const isUniqueViolation = (exception: unknown): boolean =>
   exception instanceof Prisma.PrismaClientKnownRequestError &&
   exception.code === String(PrismaErrorCode.UNIQUE_VIOLATION);
 
-export const isRetryableDatabaseError = (exception: unknown): boolean => {
-  const prismaCode =
-    exception instanceof Prisma.PrismaClientKnownRequestError
-      ? exception.code
-      : "";
-  const postgresCode = databaseErrorSchema.safeParse(exception).data ?? "";
+const readDatabaseCodes = (exception: unknown): string[] => [
+  exception instanceof Prisma.PrismaClientKnownRequestError
+    ? exception.code
+    : "",
+  databaseErrorSchema.safeParse(exception).data ?? "",
+];
 
-  return (
-    RETRYABLE_DATABASE_CODES.includes(prismaCode) ||
-    RETRYABLE_DATABASE_CODES.includes(postgresCode)
+export const isTransactionConflict = (exception: unknown): boolean =>
+  readDatabaseCodes(exception).some((code) =>
+    TRANSACTION_CONFLICT_CODES.includes(code),
   );
-};
+
+export const isRetryableDatabaseError = (exception: unknown): boolean =>
+  readDatabaseCodes(exception).some((code) =>
+    RETRYABLE_DATABASE_CODES.includes(code),
+  );

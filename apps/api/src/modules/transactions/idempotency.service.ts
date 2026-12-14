@@ -1,5 +1,9 @@
 import { MONEY_TRANSACTION_OPTIONS } from "@transactions/utils/transactions.constants";
+import { TransactionsLogMessage } from "@transactions/enums/transactions-log-message.enum";
 import { isRetryableDatabaseError } from "@common/helpers/error.helper";
+import { isTransactionConflict } from "@common/helpers/error.helper";
+import { MAX_MONEY_ATTEMPTS } from "@transactions/utils/transactions.constants";
+import { waitBeforeRetry } from "@transactions/helpers/retry.helper";
 import { MONEY_LOCK_TIMEOUT } from "@transactions/utils/transactions.constants";
 import { storedOutcomeSchema } from "@transactions/schemas/idempotency.schema";
 import { getTransactionId } from "@transactions/helpers/outcome.helper";
@@ -8,7 +12,7 @@ import { OperationOutcome } from "@transactions/enums/operation-outcome.enum";
 import { PrismaService } from "@database/prisma.service";
 import { AuditOutcome } from "@generated/prisma/enums";
 import { hashRequest } from "@transactions/helpers/outcome.helper";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { ErrorCode } from "@common/enums/error-code.enum";
 import { AppError } from "@common/errors/app.error";
 
@@ -20,19 +24,40 @@ import type { Prisma } from "@generated/prisma/client";
 
 @Injectable()
 export class IdempotencyService {
+  private readonly logger = new Logger(IdempotencyService.name);
+
   constructor(private readonly prismaService: PrismaService) {}
 
   async execute(request: MoneyRequest, work: MoneyWork): Promise<MoneyResult> {
+    try {
+      return await this.runWithRetries(request, work);
+    } catch (error) {
+      if (isRetryableDatabaseError(error))
+        throw new AppError(ErrorCode.RETRY_LATER, error);
+      throw error;
+    }
+  }
+
+  private async runWithRetries(
+    request: MoneyRequest,
+    work: MoneyWork,
+    attempt = 1,
+  ): Promise<MoneyResult> {
     try {
       return await this.prismaService.$transaction(
         (transaction) => this.claimAndRun(transaction, request, work),
         MONEY_TRANSACTION_OPTIONS,
       );
     } catch (error) {
-      if (isRetryableDatabaseError(error))
-        throw new AppError(ErrorCode.RETRY_LATER, error);
-      throw error;
+      if (attempt >= MAX_MONEY_ATTEMPTS || !isTransactionConflict(error))
+        throw error;
     }
+
+    this.logger.warn(
+      `${TransactionsLogMessage.RETRYING_CONFLICT} requestId=${request.requestId} attempt=${attempt}`,
+    );
+    await waitBeforeRetry(attempt);
+    return this.runWithRetries(request, work, attempt + 1);
   }
 
   private async claimAndRun(

@@ -17,13 +17,17 @@ export const ERROR_CODE_BY_CLIENT_STATUS: Record<number, ErrorCode> = {
   [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.RATE_LIMITED,
 };
 
+export const TRANSACTION_CONFLICT_CODES: string[] = [
+  PrismaErrorCode.WRITE_CONFLICT,
+  PostgresErrorCode.SERIALIZATION_FAILURE,
+  PostgresErrorCode.DEADLOCK_DETECTED,
+];
+
 export const RETRYABLE_DATABASE_CODES: string[] = [
+  ...TRANSACTION_CONFLICT_CODES,
   PrismaErrorCode.DATABASE_UNREACHABLE,
   PrismaErrorCode.CONNECTION_CLOSED,
   PrismaErrorCode.POOL_TIMEOUT,
   PrismaErrorCode.TRANSACTION_TIMEOUT,
-  PrismaErrorCode.WRITE_CONFLICT,
-  PostgresErrorCode.SERIALIZATION_FAILURE,
-  PostgresErrorCode.DEADLOCK_DETECTED,
   PostgresErrorCode.LOCK_NOT_AVAILABLE,
 ];
