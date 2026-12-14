@@ -49,6 +49,9 @@ model User {
   sessions           Session[]
   idempotencyRecords IdempotencyRecord[]
   auditEvents        AuditEvent[]
+
+  @@index([createdAt, id])
+  @@index([status, createdAt, id])
 }
 
 model Wallet {
@@ -95,7 +98,8 @@ model FinancialTransaction {
   idempotencyRecord IdempotencyRecord?
   auditEvents       AuditEvent[]
 
-  @@index([sourceWalletId])
+  @@index([sourceWalletId, createdAt, id])
+  @@index([destinationWalletId, createdAt, id])
   @@index([destinationWalletId, type, createdAt])
   @@index([createdAt, id])
 }

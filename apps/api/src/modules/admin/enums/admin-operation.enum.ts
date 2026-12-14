@@ -1,0 +1,4 @@
+export enum AdminOperation {
+  LIST_USERS = "ADMIN_LIST_USERS",
+  LIST_TRANSACTIONS = "ADMIN_LIST_TRANSACTIONS",
+}

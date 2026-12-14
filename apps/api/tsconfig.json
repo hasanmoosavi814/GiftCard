@@ -6,6 +6,8 @@
       "@/*": ["./src/*"],
       "@auth": ["./src/modules/auth/index.ts"],
       "@auth/*": ["./src/modules/auth/*"],
+      "@admin": ["./src/modules/admin/index.ts"],
+      "@admin/*": ["./src/modules/admin/*"],
       "@health": ["./src/modules/health/index.ts"],
       "@health/*": ["./src/modules/health/*"],
       "@transactions": ["./src/modules/transactions/index.ts"],

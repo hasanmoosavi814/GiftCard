@@ -8,6 +8,7 @@ import { PrismaModule } from "@database/prisma.module";
 import { AuthModule } from "@auth";
 import { TransactionsModule } from "@transactions";
 import { WalletModule } from "@wallet";
+import { AdminModule } from "@admin";
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { WalletModule } from "@wallet";
     HealthModule,
     WalletModule,
     TransactionsModule,
+    AdminModule,
   ],
   providers: [
     {

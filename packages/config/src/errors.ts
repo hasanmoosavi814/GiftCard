@@ -47,6 +47,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   REQUIRED_FIELD: "This field is required.",
   INVALID_FORMAT: "Invalid format.",
   INVALID_AMOUNT: "Enter a valid amount.",
+  INVALID_FILTER: "One or more filters are invalid.",
   SELF_TRANSFER: "You cannot send funds to yourself.",
   IDEMPOTENCY_KEY_REQUIRED: "A valid Idempotency-Key header is required.",
 
@@ -92,6 +93,7 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
   REQUIRED_FIELD: 400,
   INVALID_FORMAT: 400,
   INVALID_AMOUNT: 400,
+  INVALID_FILTER: 400,
   SELF_TRANSFER: 400,
   IDEMPOTENCY_KEY_REQUIRED: 400,
   TOO_MANY_REQUESTS: 429,
@@ -135,6 +137,7 @@ const USER_MISTAKE_CODES = new Set<ErrorCode>([
   ErrorCode.REQUIRED_FIELD,
   ErrorCode.INVALID_FORMAT,
   ErrorCode.INVALID_AMOUNT,
+  ErrorCode.INVALID_FILTER,
   ErrorCode.SELF_TRANSFER,
   ErrorCode.IDEMPOTENCY_KEY_REQUIRED,
   ErrorCode.TOO_MANY_REQUESTS,

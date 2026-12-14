@@ -1,10 +1,13 @@
-import { Body, Controller, Post, Res } from "@nestjs/common";
+import { TransactionQueryDto } from "@transactions/dto/transaction-query.dto";
+import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Query, Res } from "@nestjs/common";
 import { CurrentUser, Roles } from "@auth";
 import { MONEY_RATE_LIMIT } from "@transactions/utils/transactions.constants";
 import { TransactionsRoute } from "@transactions/enums/transactions-route.enum";
 import { IdempotencyKey } from "@transactions/decorators/idempotency-key.decorator";
 import { presentResult } from "@transactions/helpers/outcome.helper";
 import { TransferService } from "@transactions/transfer.service";
+import { HistoryService } from "@transactions/history.service";
 import { TopUpService } from "@transactions/top-up.service";
 import { WalletRoute } from "@wallet";
 import { RequestId } from "@common/decorators/request-id.decorator";
@@ -14,6 +17,8 @@ import { Throttle } from "@nestjs/throttler";
 import { Role } from "@generated/prisma/enums";
 
 import type { MoneyReceipt } from "@transactions/types/transactions.types";
+import type { HistoryItem } from "@transactions/types/history.types";
+import type { Page } from "@common/types/pagination.types";
 import type { AuthenticatedUser } from "@giftcard/types";
 import type { Response } from "express";
 
@@ -23,7 +28,16 @@ export class TransactionsController {
   constructor(
     private readonly topUpService: TopUpService,
     private readonly transferService: TransferService,
+    private readonly historyService: HistoryService,
   ) {}
+
+  @Get(TransactionsRoute.HISTORY)
+  listOwn(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: TransactionQueryDto,
+  ): Promise<Page<HistoryItem>> {
+    return this.historyService.listOwn(user.id, query);
+  }
 
   @Throttle(MONEY_RATE_LIMIT)
   @Post(TransactionsRoute.TOP_UPS)
