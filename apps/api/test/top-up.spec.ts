@@ -5,17 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
 import { PrismaService } from "@database/prisma.service";
 
-import { type BrowserClient, registerClient } from "./browser-client";
 import { postTopUp } from "./fixtures";
+import { openWallet as openWalletFor, topUp } from "./money-client";
 import { startTestApp } from "./test-app";
 
 const IDENTICAL_REQUESTS = 20;
-
-const topUp = (
-  client: BrowserClient,
-  amountMinor: unknown,
-  key: string = randomUUID(),
-) => client.post("/wallet/topups", { amountMinor }, { "Idempotency-Key": key });
 
 describe("wallet and demo top-up", () => {
   let app: INestApplication;
@@ -29,11 +23,7 @@ describe("wallet and demo top-up", () => {
 
   afterAll(() => app.close());
 
-  const openWallet = async () => {
-    const { client, userId } = await registerClient(url);
-    const wallet = await prisma.wallet.findUniqueOrThrow({ where: { userId } });
-    return { client, userId, walletId: wallet.id };
-  };
+  const openWallet = () => openWalletFor(prisma, url);
 
   const readMoneyState = async (userId: string, walletId: string) => {
     const [wallet, transactions, ledger, keys, audits] = await Promise.all([

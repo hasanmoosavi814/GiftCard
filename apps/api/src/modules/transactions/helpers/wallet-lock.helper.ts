@@ -4,16 +4,24 @@ import type { DailyTopUps } from "@transactions/types/transactions.types";
 import type { LockedWallet } from "@transactions/types/transactions.types";
 import type { Prisma } from "@generated/prisma/client";
 
-export const lockOwnWallet = async (
+export const lockWallets = (
   transaction: Prisma.TransactionClient,
-  userId: string,
-): Promise<LockedWallet | undefined> => {
-  const [wallet] = await transaction.$queryRaw<LockedWallet[]>`
-    SELECT "id", "balance", "currency"
+  userIds: string[],
+): Promise<LockedWallet[]> =>
+  transaction.$queryRaw<LockedWallet[]>`
+    SELECT "id", "userId", "balance", "currency"
     FROM "Wallet"
-    WHERE "userId" = ${userId}::uuid
+    WHERE "userId" = ANY(${userIds}::uuid[])
+    ORDER BY "id"
     FOR UPDATE`;
-  return wallet;
+
+export const readDatabaseTime = async (
+  transaction: Prisma.TransactionClient,
+): Promise<Date> => {
+  const [{ occurredAt }] = await transaction.$queryRaw<
+    [{ occurredAt: Date }]
+  >`SELECT clock_timestamp() AS "occurredAt"`;
+  return occurredAt;
 };
 
 export const sumTodaysTopUps = async (

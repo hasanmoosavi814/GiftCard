@@ -4,9 +4,11 @@ import { MONEY_RATE_LIMIT } from "@transactions/utils/transactions.constants";
 import { TransactionsRoute } from "@transactions/enums/transactions-route.enum";
 import { IdempotencyKey } from "@transactions/decorators/idempotency-key.decorator";
 import { presentResult } from "@transactions/helpers/outcome.helper";
+import { TransferService } from "@transactions/transfer.service";
 import { TopUpService } from "@transactions/top-up.service";
 import { WalletRoute } from "@wallet";
 import { RequestId } from "@common/decorators/request-id.decorator";
+import { TransferDto } from "@transactions/dto/transfer.dto";
 import { TopUpDto } from "@transactions/dto/top-up.dto";
 import { Throttle } from "@nestjs/throttler";
 import { Role } from "@generated/prisma/enums";
@@ -18,7 +20,10 @@ import type { Response } from "express";
 @Roles(Role.USER)
 @Controller(WalletRoute.ROOT)
 export class TransactionsController {
-  constructor(private readonly topUpService: TopUpService) {}
+  constructor(
+    private readonly topUpService: TopUpService,
+    private readonly transferService: TransferService,
+  ) {}
 
   @Throttle(MONEY_RATE_LIMIT)
   @Post(TransactionsRoute.TOP_UPS)
@@ -33,6 +38,26 @@ export class TransactionsController {
       actorId: user.id,
       idempotencyKey,
       requestId,
+      amountMinor,
+    });
+    return presentResult(response, result);
+  }
+
+  @Throttle(MONEY_RATE_LIMIT)
+  @Post(TransactionsRoute.TRANSFERS)
+  async transfer(
+    @CurrentUser() user: AuthenticatedUser,
+    @IdempotencyKey() idempotencyKey: string,
+    @RequestId() requestId: string,
+    @Body() { recipientEmail, amountMinor }: TransferDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<MoneyReceipt> {
+    const result = await this.transferService.transfer({
+      actorId: user.id,
+      actorEmail: user.email,
+      idempotencyKey,
+      requestId,
+      recipientEmail,
       amountMinor,
     });
     return presentResult(response, result);

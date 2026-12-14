@@ -4,8 +4,8 @@ Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
 This is not yet a completed wallet assessment. The database foundation, GET /health,
-authentication, the wallet balance and demo top-ups are in place and tested.
-Transfer, history and admin routes and Swagger are pending.
+authentication, the wallet balance, demo top-ups and transfers are in place and
+tested. History and admin routes and Swagger are pending.
 No real payment gateway or gift-card issuance is in scope.
 
 ARCHITECTURE
@@ -102,6 +102,26 @@ Continuing the curl example above:
     -d '{"amountMinor":"10000"}' $API/wallet/topups
   curl -b jar $API/wallet
 
+TRANSFERS
+For signed-in users with the USER role. The sender is always the signed-in user.
+  POST /api/v1/wallet/transfers  { recipientEmail, amountMinor } and an
+                                 Idempotency-Key header (UUID); same 201 body as
+                                 a top-up, without details about the recipient
+- Both wallets are locked in one fixed order in a single transaction. The debit,
+  credit, two ledger entries, audit event and idempotency result commit together.
+- Errors: 400 INVALID_AMOUNT or SELF_TRANSFER; 404 RECIPIENT_UNAVAILABLE for an
+  unknown or disabled recipient or one without a wallet; 409 INSUFFICIENT_FUNDS,
+  BALANCE_LIMIT (the recipient's maximum) or IDEMPOTENCY_CONFLICT; 503 RETRY_LATER.
+- The 404 and the 409 balance errors are stored for their key, like LIMIT_EXCEEDED.
+- Database conflicts are retried up to three attempts with the same key. Waiting for
+  a locked wallet stops after 3 seconds with 503 RETRY_LATER.
+After registering b@example.test the same way with another cookie jar:
+  curl -b jar -H "Origin: http://localhost:3000" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -H "Idempotency-Key: $(node -p 'crypto.randomUUID()')" \
+    -d '{"recipientEmail":"b@example.test","amountMinor":"8000"}' \
+    $API/wallet/transfers
+
 LOCAL SETUP
 Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
 1. Run npm ci in the repository root.
@@ -153,9 +173,9 @@ and builds. It then builds both images and starts a fresh isolated
 Docker stack with migration/health checks and both frontend locales.
 API tests cover migrations, database constraints, amount parsing, health,
 registration races and rollback, login, sessions, CSRF, roles, log redaction and
-top-ups: parallel and repeated requests, limits, rollback, lock waits and restart.
-The frontend currently has no test files. A successful foundation pipeline does
-not cover transfers; those suites arrive with that feature.
+top-ups and transfers: parallel and repeated requests, opposite directions, limits,
+rollback, deadlock retries, lock waits, lost responses and restart.
+The frontend currently has no test files.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
