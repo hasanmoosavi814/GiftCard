@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
 import { PrismaService } from "@database/prisma.service";
 
-import { createWallet } from "./fixtures";
+import { createWallet, postTopUp } from "./fixtures";
 import { runPrismaCli } from "./prisma-cli";
 
 const REQUEST_HASH = "a".repeat(64);
@@ -109,7 +109,11 @@ describe("database foundation", () => {
 
     it("round-trips the maximum amount exactly", async () => {
       const { walletId } = await createWallet(prisma, MAX_MINOR_UNITS);
-      const transactionId = await insertTopUp(walletId, MAX_MINOR_UNITS);
+      const { id: transactionId } = await postTopUp(
+        prisma,
+        walletId,
+        MAX_MINOR_UNITS,
+      );
 
       const wallet = await prisma.wallet.findUniqueOrThrow({
         where: { id: walletId },
@@ -137,13 +141,34 @@ describe("database foundation", () => {
   });
 
   describe("transactions and ledger", () => {
-    it("accepts a transfer between two wallets only", async () => {
+    const postTransfer = (
+      source: string,
+      destination: string,
+      legs: [bigint, bigint] = [-5n, 5n],
+    ) =>
+      prisma.financialTransaction.create({
+        data: {
+          type: "TRANSFER",
+          sourceWalletId: source,
+          destinationWalletId: destination,
+          amount: 5n,
+          ledgerEntries: {
+            create: [
+              { walletId: source, amount: legs[0], balanceAfter: 0n },
+              { walletId: destination, amount: legs[1], balanceAfter: 5n },
+            ],
+          },
+        },
+        select: { id: true },
+      });
+
+    it("accepts a balanced transfer between two wallets only", async () => {
       const source = await createWallet(prisma);
       const destination = await createWallet(prisma);
 
       await expect(
-        insertTransfer(source.walletId, destination.walletId),
-      ).resolves.toBe(1);
+        postTransfer(source.walletId, destination.walletId),
+      ).resolves.toHaveProperty("id");
       for (const invalidSource of [null, destination.walletId])
         await expect(
           insertTransfer(invalidSource, destination.walletId),
@@ -153,37 +178,84 @@ describe("database foundation", () => {
       ).rejects.toThrow("23503");
     });
 
-    it("allows one ledger leg per wallet and transaction", async () => {
-      const { walletId } = await createWallet(prisma);
-      const transactionId = await insertTopUp(walletId, 5n);
+    it("refuses to commit missing, unequal, reversed or extra legs", async () => {
+      const source = await createWallet(prisma);
+      const destination = await createWallet(prisma);
+      const unbalanced = "does not have two balanced ledger entries";
 
-      await insertLedgerEntry(transactionId, walletId, 5n, 5n);
+      await expect(insertTopUp(source.walletId, 5n)).rejects.toThrow(
+        unbalanced,
+      );
+      for (const legs of [
+        [-4n, 5n],
+        [5n, -5n],
+      ] as Array<[bigint, bigint]>)
+        await expect(
+          postTransfer(source.walletId, destination.walletId, legs),
+        ).rejects.toThrow(unbalanced);
+
+      const posted = await postTopUp(prisma, source.walletId, 5n);
       await expect(
-        insertLedgerEntry(transactionId, walletId, 5n, 10n),
-      ).rejects.toThrow("23505");
+        insertLedgerEntry(posted.id, destination.walletId, 5n, 5n),
+      ).rejects.toThrow(unbalanced);
     });
 
-    it("rejects empty legs, negative running balances and unknown parents", async () => {
+    it("allows one ledger leg per account and transaction", async () => {
       const { walletId } = await createWallet(prisma);
-      const transactionId = await insertTopUp(walletId, 5n);
+      const { id } = await postTopUp(prisma, walletId, 5n);
+
+      await expect(insertLedgerEntry(id, walletId, 5n, 10n)).rejects.toThrow(
+        "23505",
+      );
+      await expect(
+        prisma.ledgerEntry.create({
+          data: {
+            transactionId: id,
+            systemAccount: "DEMO_ISSUANCE",
+            amount: -5n,
+          },
+        }),
+      ).rejects.toThrow("Unique constraint");
+    });
+
+    it("rejects invalid legs and unknown parents", async () => {
+      const { walletId } = await createWallet(prisma);
+      const { id: transactionId } = await postTopUp(prisma, walletId, 5n);
+      const other = await createWallet(prisma);
 
       await expect(
-        insertLedgerEntry(transactionId, walletId, 0n, 0n),
+        insertLedgerEntry(transactionId, other.walletId, 0n, 0n),
       ).rejects.toThrow("LedgerEntry_amount_range_check");
       await expect(
-        insertLedgerEntry(transactionId, walletId, -5n, -5n),
+        insertLedgerEntry(transactionId, other.walletId, -5n, -5n),
       ).rejects.toThrow("LedgerEntry_balanceAfter_range_check");
       await expect(
         insertLedgerEntry(randomUUID(), walletId, 5n, 5n),
       ).rejects.toThrow("23503");
+      for (const data of [
+        { amount: 5n },
+        {
+          amount: 5n,
+          balanceAfter: 5n,
+          walletId: other.walletId,
+          systemAccount: "DEMO_ISSUANCE" as const,
+        },
+      ])
+        await expect(
+          prisma.ledgerEntry.create({ data: { transactionId, ...data } }),
+        ).rejects.toThrow("LedgerEntry_single_account_check");
+      await expect(
+        prisma.ledgerEntry.create({
+          data: { transactionId, amount: 5n, walletId: other.walletId },
+        }),
+      ).rejects.toThrow("LedgerEntry_wallet_balance_check");
     });
   });
 
   describe("retention", () => {
     it("keeps transactions, ledger entries and audit events append-only", async () => {
       const { userId, walletId } = await createWallet(prisma);
-      const transactionId = await insertTopUp(walletId, 5n);
-      await insertLedgerEntry(transactionId, walletId, 5n, 5n);
+      const { id: transactionId } = await postTopUp(prisma, walletId, 5n);
       await prisma.auditEvent.create({
         data: {
           actorId: userId,
@@ -204,7 +276,7 @@ describe("database foundation", () => {
             "is not allowed",
           );
       expect(await prisma.ledgerEntry.count({ where: { transactionId } })).toBe(
-        1,
+        2,
       );
     });
 

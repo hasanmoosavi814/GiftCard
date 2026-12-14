@@ -3,9 +3,9 @@ Candidate: Hasan Moosavi (حسن موسوی)
 Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
-This is not yet a completed wallet assessment. The database foundation, GET /health
-and authentication are in place and tested. Wallet, transfer, history and admin
-routes, Swagger and money-movement tests are pending.
+This is not yet a completed wallet assessment. The database foundation, GET /health,
+authentication, the wallet balance and demo top-ups are in place and tested.
+Transfer, history and admin routes and Swagger are pending.
 No real payment gateway or gift-card issuance is in scope.
 
 ARCHITECTURE
@@ -28,7 +28,8 @@ PostgreSQL itself rejects:
 - a second wallet for a user, and any reference to a missing record;
 - a balance below zero or above the maximum, and a transaction below 1;
 - a transfer without a source or to the same wallet, a top-up with a source;
-- a second ledger entry for the same transaction and wallet;
+- a second ledger entry for the same transaction and account;
+- a transaction that does not commit with exactly two entries that add up to zero;
 - a repeated idempotency key for the same actor and operation;
 - changing or deleting transactions, ledger entries and audit events, and
   deleting idempotency records or any user or wallet that has history.
@@ -77,10 +78,29 @@ database in .env. With the Docker stack:
     -e ADMIN_EMAIL -e ADMIN_PASSWORD api node dist/scripts/create-admin.js
 It never changes an existing account. An administrator has no wallet.
 
-PLANNED MONEY MOVEMENT
-Atomic debit/credit/ledger/audit/idempotent response with deterministic row
-locks and a canonical request hash. Real PostgreSQL concurrency, rollback and
-restart replay tests are required before the wallet is considered complete.
+WALLET AND DEMO TOP-UP
+Both routes are for signed-in users with the USER role.
+  GET  /api/v1/wallet          { balanceMinor, currency }
+  POST /api/v1/wallet/topups   { amountMinor } and an Idempotency-Key header (UUID);
+                               201 { transactionId, amountMinor, currency, status }
+- Amounts are strings of minor units: "10000" is 100.00 DEMO. No real money moves.
+- Top-ups work only when DEMO_TOP_UP_ENABLED is true. It is off by default and on
+  in .env.example. Otherwise the answer is 403 DEMO_DISABLED.
+- Limits: 1000 DEMO per request and 5000 DEMO per UTC day and wallet.
+- Each top-up credits the wallet and debits the DEMO_ISSUANCE system account in the
+  ledger. That account is not a wallet and may be negative; wallets may not.
+- The wallet, transaction, ledger, audit event and idempotency result commit
+  together. The wallet row is locked first, so parallel requests cannot pass a limit.
+- Repeating a key with the same amount returns the stored result with the header
+  Idempotency-Replayed: true. This also applies to LIMIT_EXCEEDED, so use a new key
+  for a new attempt. The same key with another amount is 409 IDEMPOTENCY_CONFLICT.
+- After 503 RETRY_LATER, a timeout or a lost response, repeat the same key.
+Continuing the curl example above:
+  curl -b jar -H "Origin: http://localhost:3000" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -H "Idempotency-Key: $(node -p 'crypto.randomUUID()')" \
+    -d '{"amountMinor":"10000"}' $API/wallet/topups
+  curl -b jar $API/wallet
 
 LOCAL SETUP
 Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
@@ -132,9 +152,10 @@ Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/tests
 and builds. It then builds both images and starts a fresh isolated
 Docker stack with migration/health checks and both frontend locales.
 API tests cover migrations, database constraints, amount parsing, health,
-registration races and rollback, login, sessions, CSRF, roles and log redaction.
+registration races and rollback, login, sessions, CSRF, roles, log redaction and
+top-ups: parallel and repeated requests, limits, rollback, lock waits and restart.
 The frontend currently has no test files. A successful foundation pipeline does
-not cover money movement; those suites arrive with the wallet features.
+not cover transfers; those suites arrive with that feature.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
