@@ -18,8 +18,15 @@ export class BrowserClient {
   readonly cookies = new Map<string, string>();
   csrfToken = "";
   readonly ip = randomIp();
+  private signal?: AbortSignal;
 
   constructor(private readonly url: string) {}
+
+  withSignal(signal: AbortSignal): BrowserClient {
+    const copy = this.clone();
+    copy.signal = signal;
+    return copy;
+  }
 
   clone(url = this.url): BrowserClient {
     const copy = new BrowserClient(url);
@@ -52,6 +59,7 @@ export class BrowserClient {
   async send(method: string, path: string, options: RequestOptions) {
     const response = await fetch(`${this.url}/api/v1${path}`, {
       method,
+      signal: this.signal,
       headers: {
         "X-Forwarded-For": this.ip,
         Cookie: [...this.cookies].map((pair) => pair.join("=")).join("; "),
