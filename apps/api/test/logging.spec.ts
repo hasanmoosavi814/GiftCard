@@ -3,25 +3,29 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createAdmin } from "@auth/helpers/create-admin.helper";
-import { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import { BrowserClient, PASSWORD, uniqueEmail } from "./browser-client";
 import { openWallet, topUp, transfer } from "./money-client";
+import { createOwnerClient } from "./owner-client";
 import { SECRET_MARKER, startTestApp } from "./test-app";
 
 type LogLine = Record<string, unknown> & { message: string; context: string };
 
 describe("structured logs", () => {
   let app: INestApplication;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let url: string;
 
   beforeAll(async () => {
     ({ app, url } = await startTestApp(["error", "warn", "log"]));
-    prisma = app.get(PrismaService);
+    prisma = createOwnerClient();
   });
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
 
   const capture = async (work: () => Promise<unknown>) => {
     const written: string[] = [];

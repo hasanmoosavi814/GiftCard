@@ -37,6 +37,7 @@
     "db:generate": "npm run prisma:generate --workspace=@giftcard/api",
     "db:migrate": "npm run prisma:migrate --workspace=@giftcard/api",
     "db:deploy": "npm run prisma:deploy --workspace=@giftcard/api",
+    "db:provision": "npm run db:provision --workspace=@giftcard/api",
     "db:studio": "npm run prisma:studio --workspace=@giftcard/api",
     "admin:create": "npm run admin:create --workspace=@giftcard/api",
     "codegen": "turbo run codegen",
@@ -75,5 +76,16 @@
   },
   "scarfSettings": {
     "enabled": false
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    },
+    "@hey-api/shared": {
+      "cross-spawn": "^7.1.2"
+    },
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "^4.3.2"
+    }
   }
 }

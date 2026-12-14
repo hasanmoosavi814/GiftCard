@@ -125,6 +125,19 @@ jobs:
         run: |
           curl --fail --silent --show-error http://localhost:3000/en > /dev/null
           curl --fail --silent --show-error http://localhost:3000/ar > /dev/null
+      - name: Run the README walkthrough
+        run: |
+          sed -n '/^WALKTHROUGH$/,/^ARCHITECTURE$/p' README | grep '^  ' | cut -c3- > walkthrough.sh
+          bash walkthrough.sh | tee walkthrough.log
+          grep -q '"balanceMinor":"2000","currency":"DEMO"} \[200\]' walkthrough.log
+          grep -q '"direction":"INCOMING"' walkthrough.log
+          grep -q '^Administrator created.$' walkthrough.log
+          test "$(grep -c ' \[201\]$' walkthrough.log)" -eq 5
+          tail -n 1 walkthrough.log | grep -q '"code":"FORBIDDEN".* \[403\]$'
+      - name: Check that the API runs as the limited database role
+        run: |
+          test "$(docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml exec -T postgres psql -U giftcard -d giftcard -tAc "SELECT DISTINCT usename FROM pg_stat_activity WHERE client_addr IS NOT NULL AND datname = 'giftcard'")" = giftcard_app
+          ! docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml exec -T api printenv DATABASE_URL_UNPOOLED
       - name: Show safe container state
         if: failure()
         run: docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml ps --all

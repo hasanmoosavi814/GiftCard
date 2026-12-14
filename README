@@ -73,7 +73,10 @@ ARCHITECTURE
 
 SETTINGS
 All are in .env.example. The API does not start with invalid values.
-  DATABASE_URL, DATABASE_URL_UNPOOLED  PostgreSQL; the second one runs migrations
+  DATABASE_URL                         connection of the API, as the limited role
+  DATABASE_URL_UNPOOLED                owner connection, only for migrations and for
+                                       creating the limited role
+  APP_DB_USER, APP_DB_PASSWORD         the limited role in the Docker stack; URL-safe
   JWT_SECRET, JWT_REFRESH_SECRET       two different secrets of 32 characters or more
   CORS_ORIGINS                         exact browser origins, separated by commas
   API_DOCS_ORIGIN                      origin the API is opened at, for example
@@ -105,6 +108,17 @@ PostgreSQL itself rejects:
   deleting idempotency records or any user or wallet that has history.
 The append-only rules also block TRUNCATE. To empty a local database, use
 npm run db:reset, which deletes its Docker volume.
+
+DATABASE ROLES
+Migrations run as the database owner. The API runs as a separate role that cannot
+switch off these rules: it owns nothing, cannot delete or truncate any table, change
+transactions, ledger entries or audit events, or change a user's role, password or
+status. It may only read, insert, and update balances, sessions and idempotency
+results. npm run db:provision creates the role from DATABASE_URL and resets its
+privileges to this list; the Docker stack does it after every migration. With
+NODE_ENV=production the API refuses to start as the owner, otherwise it logs a warning.
+After adding a table or an updated column, extend
+apps/api/src/prisma/utils/runtime-role.constants.ts.
 
 AUTHENTICATION
 All routes are under /api/v1 except GET /health. Every route requires a signed-in
@@ -217,7 +231,8 @@ Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
    JWT secrets. Development DB credentials in .env.example are local examples.
 5. npm run db:generate generates Prisma client. npm run db:migrate creates
    named development migrations; npm run db:deploy applies committed migrations.
-   Both commands use the database in .env: check that it is the local one.
+   Then npm run db:provision creates the limited role for the API.
+   These commands use the databases in .env: check that they are local.
 6. npm run dev starts both apps; dev:api and dev:front target individual apps.
 7. npm run test needs the PostgreSQL from step 4. It creates a temporary database,
    applies every migration to it and drops it afterwards; the database in .env is
@@ -229,7 +244,8 @@ npm run docker:build builds both app images.
 npm run docker:up builds and starts the full stack, waiting for health checks.
 npm run docker:down removes its containers/network and keeps the database volume.
 The full stack combines compose.yaml and compose.apps.yaml. A one-shot migrate
-service finishes before API startup; the frontend waits for a healthy API.
+service applies migrations and creates the API's database role before API startup; the
+frontend waits for a healthy API. The API container never receives the owner password.
 Published app ports bind to loopback: API 4000, frontend 3000 by default.
 API_PORT, FRONT_PORT and POSTGRES_PORT can select other host ports.
 The project uses its own giftcard Compose volume; existing external volumes
@@ -256,7 +272,8 @@ registration races and rollback, login, sessions, CSRF, roles, log redaction and
 top-ups and transfers: parallel and repeated requests, opposite directions, limits,
 rollback, deadlock retries, lock waits, lost responses and restart. They also cover
 history paging with equal timestamps, filters, admin access and admin audit, real
-responses against the OpenAPI schemas, and captured logs for leaked secrets.
+responses against the OpenAPI schemas, captured logs for leaked secrets, the limits of
+the API's database role, and a random parallel load that is reconciled afterwards.
 The frontend currently has no test files.
 
 CD - GHCR
@@ -276,6 +293,22 @@ GitHub Actions must be enabled and repository/package policy must permit
 GITHUB_TOKEN publication. Pinned action commits and base-image digests receive
 weekly Dependabot updates targeting develop.
 
+ASSESSMENT COVERAGE
+Tests are in apps/api/test and run against real PostgreSQL.
+  Registration and login          auth.spec.ts
+  One wallet per user             auth.spec.ts, database-invariants.spec.ts
+  Demo top-up                     top-up.spec.ts
+  Transfer                        transfer.spec.ts
+  Transaction history             history-admin.spec.ts
+  No negative balance             transfer.spec.ts, database-invariants.spec.ts
+  No duplicate transaction        top-up.spec.ts, transfer.spec.ts
+  Concurrent requests             transfer.spec.ts, reconciliation.spec.ts
+  Admin API                       history-admin.spec.ts
+  Errors and activity logs        logging.spec.ts
+  API documentation               docs.spec.ts
+  Docker                          CI job "Docker build and startup"
+  Database role and integrity     database-privileges.spec.ts
+
 DECISIONS AND LIMITATIONS
 - Correctness rests on PostgreSQL: row locks, conditional updates, CHECK and UNIQUE
   constraints and a commit-time balance check. No in-memory locks are used, so several
@@ -288,6 +321,12 @@ DECISIONS AND LIMITATIONS
 - There is no password reset, email verification, session list or currency other than
   DEMO, and no route to disable a user.
 - The API image contains build tooling because it also runs the migrations.
+- The limited database role can insert users, including administrators, because
+  npm run admin:create uses it. No API route can do that.
+- Compressed request bodies are refused with 415; they are not needed and were a
+  source of denial-of-service problems.
+- package.json overrides three build-time packages with patched versions. Check
+  npm audit --omit=dev after dependency updates.
 
 REPOSITORY POLICY
 All .md files, private env, generated build outputs, credentials and local agent

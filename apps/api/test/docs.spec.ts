@@ -5,11 +5,11 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { PrismaService } from "@database/prisma.service";
 import { buildOpenApiDocument } from "@docs/helpers/openapi.helper";
 
 import { BrowserClient, PASSWORD } from "./browser-client";
 import { openWallet, topUp, transfer } from "./money-client";
+import { createOwnerClient } from "./owner-client";
 import { startTestApp } from "./test-app";
 
 const DOCS_ORIGIN = "http://localhost:4000";
@@ -150,7 +150,7 @@ describe("API documentation", () => {
   });
 
   it("describes real responses without undocumented fields", async () => {
-    const prisma = app.get(PrismaService);
+    const prisma = createOwnerClient();
     const v1 = "/api/v1";
     const sender = await openWallet(prisma, url);
     const recipient = await openWallet(prisma, url);
@@ -221,6 +221,7 @@ describe("API documentation", () => {
         `${v1}${path}`,
         await recipient.client.get(`${path}?limit=100`),
       );
+    await prisma.$disconnect();
   });
 
   describe("exposure", () => {

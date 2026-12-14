@@ -2,7 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
 import {
   ALLOWED_ORIGIN,
@@ -10,21 +10,25 @@ import {
   PASSWORD,
   uniqueEmail,
 } from "./browser-client";
+import { createOwnerClient } from "./owner-client";
 import { SECRET_MARKER, startTestApp } from "./test-app";
 
 const CONCURRENT_REQUESTS = 6;
 
 describe("authentication", () => {
   let app: INestApplication;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let url: string;
 
   beforeAll(async () => {
     ({ app, url } = await startTestApp());
-    prisma = app.get(PrismaService);
+    prisma = createOwnerClient();
   });
 
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
 
   const openClient = () => new BrowserClient(url).fetchCsrfToken();
 
@@ -203,6 +207,30 @@ describe("authentication", () => {
         password: PASSWORD,
       });
       expect(other.status).toBe(401);
+    });
+  });
+
+  describe("client address", () => {
+    it.each([
+      ["no proxy is configured", ""],
+      ["the request does not come from a trusted proxy", "10.0.0.0/8"],
+    ])("ignores a forged address when %s", async (_name, trustProxy) => {
+      process.env.TRUST_PROXY = trustProxy;
+      const untrusting = await startTestApp();
+      process.env.TRUST_PROXY = "loopback";
+      try {
+        const statuses: number[] = [];
+        for (let count = 0; count < 11; count += 1) {
+          const client = await new BrowserClient(
+            untrusting.url,
+          ).fetchCsrfToken();
+          const { status } = await client.post("/auth/login", {});
+          statuses.push(status);
+        }
+        expect(statuses).toEqual([...Array<number>(10).fill(400), 429]);
+      } finally {
+        await untrusting.app.close();
+      }
     });
   });
 
@@ -438,6 +466,15 @@ describe("authentication", () => {
         "BAD_USER_INPUT",
       ]);
       expect([form.status, form.json.code]).toEqual([400, "VALIDATION_ERROR"]);
+
+      const compressed = await client.send("POST", "/auth/login", {
+        rawBody: "{}",
+        headers: { ...headers, "Content-Encoding": "gzip" },
+      });
+      expect([compressed.status, compressed.json.code]).toEqual([
+        415,
+        "BAD_USER_INPUT",
+      ]);
     });
 
     it("sets security headers and forbids caching", async () => {

@@ -36,7 +36,7 @@ export const configureApp = (app: NestExpressApplication): AppConfig => {
     exposedHeaders: CORS_EXPOSED_HEADERS,
     maxAge: CORS_PREFLIGHT_MAX_AGE_SECONDS,
   });
-  app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
+  app.useBodyParser("json", { limit: JSON_BODY_LIMIT, inflate: false });
   app.setGlobalPrefix(API_PREFIX, { exclude: [HealthRoute.ROOT] });
   app.enableShutdownHooks();
   if (config.docsOrigin) serveDocs(app);

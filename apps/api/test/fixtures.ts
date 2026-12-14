@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import type { PrismaService } from "@database/prisma.service";
+import type { PrismaClient } from "@generated/prisma/client";
 
-export const createWallet = async (prisma: PrismaService, balance = 0n) => {
+export const createWallet = async (prisma: PrismaClient, balance = 0n) => {
   const user = await prisma.user.create({
     data: {
       email: `${randomUUID()}@example.test`,
@@ -17,7 +17,7 @@ export const createWallet = async (prisma: PrismaService, balance = 0n) => {
 };
 
 export const postTopUp = (
-  prisma: PrismaService,
+  prisma: PrismaClient,
   walletId: string,
   amount: bigint,
   createdAt = new Date(),
