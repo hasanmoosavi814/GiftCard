@@ -58,7 +58,7 @@ export const appImportAliasPatterns = [
   },
   {
     regex:
-      "^@/(app|common|components|config|generated|gql|hooks|i18n|prisma|modules/[^/.]+)(/|$)",
+      "^@/(app|common|components|config|docs|generated|gql|hooks|i18n|prisma|modules/[^/.]+)(/|$)",
     message:
       "This folder has its own alias (for example @auth, @common or @i18n).",
   },

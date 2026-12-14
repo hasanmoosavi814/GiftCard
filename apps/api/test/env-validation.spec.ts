@@ -30,6 +30,19 @@ describe("environment validation", () => {
     );
   });
 
+  it.each(["*", "http://localhost:4000/docs", "localhost"])(
+    "rejects the docs origin %j",
+    (API_DOCS_ORIGIN) => {
+      expect(() => validateEnv({ ...VALID_ENV, API_DOCS_ORIGIN })).toThrow(
+        "API_DOCS_ORIGIN",
+      );
+    },
+  );
+
+  it("keeps the documentation off by default", () => {
+    expect(validateEnv(VALID_ENV).API_DOCS_ORIGIN).toBe("");
+  });
+
   it("rejects one secret shared by both token types", () => {
     expect(() =>
       validateEnv({ ...VALID_ENV, JWT_REFRESH_SECRET: VALID_ENV.JWT_SECRET }),

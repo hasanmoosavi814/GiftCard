@@ -6,7 +6,8 @@ import { PrismaService } from "@database/prisma.service";
 import { readPageQuery } from "@common/helpers/pagination.helper";
 import { NEWEST_FIRST } from "@common/utils/pagination.constants";
 import { AuditOutcome } from "@generated/prisma/enums";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
+import { LogEvent } from "@common/enums/log-event.enum";
 import { buildPage } from "@common/helpers/pagination.helper";
 
 import type { LedgerTransaction, TransactionQueryDto } from "@transactions";
@@ -17,6 +18,8 @@ import type { Page } from "@common/types/pagination.types";
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     private readonly prismaService: PrismaService,
     private readonly historyService: HistoryService,
@@ -56,5 +59,6 @@ export class AdminService {
       data: { actorId, requestId, operation, outcome: AuditOutcome.SUCCESS },
       select: { id: true },
     });
+    this.logger.log(LogEvent.ADMIN_READ, { actorId, requestId, operation });
   }
 }

@@ -17,6 +17,12 @@ export const ERROR_CODE_BY_CLIENT_STATUS: Record<number, ErrorCode> = {
   [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.RATE_LIMITED,
 };
 
+export const REJECTED_ACCESS_STATUSES: number[] = [
+  HttpStatus.UNAUTHORIZED,
+  HttpStatus.FORBIDDEN,
+  HttpStatus.TOO_MANY_REQUESTS,
+];
+
 export const TRANSACTION_CONFLICT_CODES: string[] = [
   PrismaErrorCode.WRITE_CONFLICT,
   PostgresErrorCode.SERIALIZATION_FAILURE,

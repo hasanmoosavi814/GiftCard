@@ -1,5 +1,7 @@
 import { MONEY_TRANSACTION_OPTIONS } from "@transactions/utils/transactions.constants";
-import { TransactionsLogMessage } from "@transactions/enums/transactions-log-message.enum";
+import { describeMoneyRequest } from "@transactions/helpers/outcome.helper";
+import { describeErrorSafely } from "@common/helpers/error.helper";
+import { LogEvent } from "@common/enums/log-event.enum";
 import { isRetryableDatabaseError } from "@common/helpers/error.helper";
 import { isTransactionConflict } from "@common/helpers/error.helper";
 import { MAX_MONEY_ATTEMPTS } from "@transactions/utils/transactions.constants";
@@ -32,6 +34,12 @@ export class IdempotencyService {
     try {
       return await this.runWithRetries(request, work);
     } catch (error) {
+      if (error instanceof AppError) throw error;
+
+      this.logger.error(
+        LogEvent.MONEY_ROLLED_BACK,
+        describeMoneyRequest(request, { error: describeErrorSafely(error) }),
+      );
       if (isRetryableDatabaseError(error))
         throw new AppError(ErrorCode.RETRY_LATER, error);
       throw error;
@@ -54,7 +62,8 @@ export class IdempotencyService {
     }
 
     this.logger.warn(
-      `${TransactionsLogMessage.RETRYING_CONFLICT} requestId=${request.requestId} attempt=${attempt}`,
+      LogEvent.MONEY_CONFLICT_RETRIED,
+      describeMoneyRequest(request, { attempt }),
     );
     await waitBeforeRetry(attempt);
     return this.runWithRetries(request, work, attempt + 1);

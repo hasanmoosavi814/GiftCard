@@ -17,9 +17,12 @@ export class CsrfGuard implements CanActivate {
   private readonly allowedOrigins: string[];
 
   constructor(configService: ConfigService) {
-    this.allowedOrigins = configService.getOrThrow<AppConfig>(
+    const { corsOrigins, docsOrigin } = configService.getOrThrow<AppConfig>(
       ConfigKey.APP,
-    ).corsOrigins;
+    );
+    this.allowedOrigins = docsOrigin
+      ? [...corsOrigins, docsOrigin]
+      : corsOrigins;
   }
 
   canActivate(context: ExecutionContext): boolean {

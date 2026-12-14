@@ -36,6 +36,15 @@ export const envSchema = z
 
     TRUST_PROXY: z.string().trim().default(""),
 
+    API_DOCS_ORIGIN: z
+      .string()
+      .trim()
+      .default("")
+      .refine(
+        (value) => value === "" || isExactOrigin(value),
+        "API_DOCS_ORIGIN must be empty or one exact origin such as http://localhost:4000",
+      ),
+
     DEMO_TOP_UP_ENABLED: z.enum(["true", "false"]).default("false"),
   })
   .refine((env) => env.JWT_SECRET !== env.JWT_REFRESH_SECRET, {

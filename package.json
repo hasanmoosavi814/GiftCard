@@ -39,6 +39,7 @@
     "db:deploy": "npm run prisma:deploy --workspace=@giftcard/api",
     "db:studio": "npm run prisma:studio --workspace=@giftcard/api",
     "admin:create": "npm run admin:create --workspace=@giftcard/api",
+    "codegen": "turbo run codegen",
     "docker:build": "docker compose -f compose.yaml -f compose.apps.yaml build",
     "docker:up": "docker compose -f compose.yaml -f compose.apps.yaml up --build --wait --wait-timeout 180",
     "docker:down": "docker compose -f compose.yaml -f compose.apps.yaml down",
@@ -71,5 +72,8 @@
     "*.{json,md,yaml,yml}": [
       "prettier --write"
     ]
+  },
+  "scarfSettings": {
+    "enabled": false
   }
 }

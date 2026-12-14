@@ -486,8 +486,8 @@ describe("authentication", () => {
       spies.forEach((spy) => spy.mockRestore());
 
       const output = written.join("\n");
-      expect(output).toContain("Refresh token reuse revoked session");
-      expect(output).toContain("requestId=trace-logged");
+      expect(output).toContain("refresh_token_reused");
+      expect(output).toContain('"requestId":"trace-logged"');
       for (const secret of [
         PASSWORD,
         email,

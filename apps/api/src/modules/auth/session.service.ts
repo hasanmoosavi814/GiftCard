@@ -6,7 +6,7 @@ import { ACCESS_TOKEN_TTL_MS } from "@auth/utils/session.constants";
 import { PUBLIC_USER_SELECT } from "@auth/utils/auth.constants";
 import { Injectable, Logger } from "@nestjs/common";
 import { RotationOutcome } from "@auth/enums/rotation-outcome.enum";
-import { AuthLogMessage } from "@auth/enums/auth-log-message.enum";
+import { LogEvent } from "@common/enums/log-event.enum";
 import { SESSION_TTL_MS } from "@auth/utils/session.constants";
 import { JWT_ALGORITHM } from "@auth/utils/session.constants";
 import { ConfigService } from "@nestjs/config";
@@ -88,7 +88,10 @@ export class SessionService {
       session.refreshTokenHash !== refreshTokenHash
     ) {
       await this.revokeById(claims.sid);
-      this.logger.warn(`${AuthLogMessage.REFRESH_TOKEN_REUSED} ${claims.sid}`);
+      this.logger.warn(LogEvent.REFRESH_TOKEN_REUSED, {
+        sessionId: claims.sid,
+        actorId: claims.sub,
+      });
       return { outcome: RotationOutcome.REJECTED };
     }
 

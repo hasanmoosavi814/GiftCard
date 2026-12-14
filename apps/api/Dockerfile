@@ -9,6 +9,7 @@ ENV HUSKY=0
 COPY package.json package-lock.json .npmrc ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/front/package.json ./apps/front/
+COPY packages/api-client/package.json ./packages/api-client/
 COPY packages/config/package.json ./packages/config/
 COPY packages/eslint-config/package.json ./packages/eslint-config/
 COPY packages/types/package.json ./packages/types/

@@ -17,6 +17,7 @@ export const appConfig = registerAs(ConfigKey.APP, (): AppConfig => {
     secureCookies: isProduction,
     trustProxy: String(env.TRUST_PROXY ?? ""),
     corsOrigins: parseOrigins(String(env.CORS_ORIGINS)),
+    docsOrigin: String(env.API_DOCS_ORIGIN ?? ""),
     demoTopUpEnabled: env.DEMO_TOP_UP_ENABLED === "true",
   };
 });

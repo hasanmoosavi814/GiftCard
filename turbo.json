@@ -58,6 +58,14 @@
       "cache": true,
       "inputs": ["prisma/schema.prisma", "prisma.config.ts"],
       "outputs": ["src/generated/prisma/**"]
+    },
+    "@giftcard/api#codegen": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "@giftcard/api-client#codegen": {
+      "dependsOn": ["@giftcard/api#codegen"],
+      "cache": false
     }
   }
 }

@@ -74,6 +74,10 @@ jobs:
         run: npm run test
       - name: Build workspaces
         run: npm run build
+      - name: Check that the generated API client is current
+        run: |
+          npm run codegen
+          git diff --exit-code -- packages/api-client
 
   containers:
     name: Docker build and startup
