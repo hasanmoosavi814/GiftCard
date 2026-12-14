@@ -6,7 +6,6 @@ coverage
 .turbo
 out
 package-lock.json
-apps/api/schema.gql
 apps/api/prisma/migrations
 *.tsbuildinfo
 .claude/skills/*

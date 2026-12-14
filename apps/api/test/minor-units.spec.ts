@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MAX_MINOR_UNITS,
   parseMinorUnits,
   serializeMinorUnits,
-} from "@/common/money/minor-units";
+} from "@common/helpers/minor-units.helper";
+import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
 
 describe("minor units", () => {
   it("round-trips the smallest and largest amounts as strings", () => {

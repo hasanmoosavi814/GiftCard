@@ -29,9 +29,6 @@ build
 apps/api/src/generated
 apps/api/prisma/generated
 
-# code-first GraphQL SDL, regenerated on every API build
-apps/api/schema.gql
-
 # misc
 .DS_Store
 *.pem

@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@/gql/error-config";
+import type { ErrorCode } from "@gql/error-config";
 
 const en = {
   metadata: {
@@ -17,9 +17,12 @@ const en = {
     contactSupport: "Please try again or contact support.",
     codes: {
       UNAUTHENTICATED: "Please sign in to continue.",
+      INVALID_CREDENTIALS: "Email or password is incorrect.",
       INVALID_SESSION: "Your session has expired. Please sign in again.",
       INVALID_TOKEN: "Invalid or expired authentication token.",
       FORBIDDEN: "You do not have permission to perform this action.",
+      CSRF_INVALID:
+        "Your request could not be verified. Please refresh and try again.",
       INSUFFICIENT_ROLE: "Your role does not allow this operation.",
       INVALID_ROLE: "Invalid role specified.",
       NOT_FOUND: "The requested resource was not found.",
@@ -28,12 +31,14 @@ const en = {
       CONFLICT: "This action conflicts with existing data.",
       DUPLICATE_ENTRY: "This item already exists.",
       EMAIL_ALREADY_EXISTS: "This email is already in use.",
+      EMAIL_UNAVAILABLE: "This email cannot be used.",
       USERNAME_TAKEN: "This username is already taken.",
       BAD_USER_INPUT: "Please check your input data.",
       VALIDATION_ERROR: "One or more fields are invalid.",
       REQUIRED_FIELD: "This field is required.",
       INVALID_FORMAT: "Invalid format.",
       TOO_MANY_REQUESTS: "Too many requests. Please try again later.",
+      RATE_LIMITED: "Too many requests. Please try again later.",
       RATE_LIMIT_EXCEEDED: "Rate limit exceeded.",
       INTERNAL_SERVER_ERROR: "Something went wrong. Please try again later.",
       DATABASE_ERROR: "A database error occurred.",
@@ -41,7 +46,5 @@ const en = {
     } satisfies Record<ErrorCode, string>,
   },
 };
-
-export type Messages = typeof en;
 
 export default en;
