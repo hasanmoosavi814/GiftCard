@@ -3,7 +3,15 @@
   "compilerOptions": {
     "outDir": "dist",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@auth": ["./src/modules/auth/index.ts"],
+      "@auth/*": ["./src/modules/auth/*"],
+      "@health": ["./src/modules/health/index.ts"],
+      "@health/*": ["./src/modules/health/*"],
+      "@common/*": ["./src/common/*"],
+      "@config/*": ["./src/config/*"],
+      "@database/*": ["./src/prisma/*"],
+      "@generated/*": ["./src/generated/*"]
     }
   },
   "include": [

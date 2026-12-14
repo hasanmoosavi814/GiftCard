@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import type { TestProject } from "vitest/node";
 
-import { PrismaClient } from "@/generated/prisma/client";
+import { PrismaClient } from "@generated/prisma/client";
 
 import { runPrismaCli } from "./prisma-cli";
 

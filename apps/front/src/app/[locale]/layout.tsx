@@ -1,24 +1,20 @@
-import { resolveLocale, type LocaleParams } from "@/i18n/resolve-locale";
-import { LOCALE_DIRECTION, routing } from "@/i18n/routing";
 import { NextIntlClientProvider } from "next-intl";
+import { LOCALE_DIRECTION } from "@i18n/utils/locale.constants";
 import { getTranslations } from "next-intl/server";
+import { resolveLocale } from "@i18n/helpers/resolve-locale";
+import { routing } from "@i18n/routing";
 
-import type { ReactNode } from "react";
+import type { LocaleLayoutProps, LocalePageProps } from "@app/types/page.types";
 import type { Metadata } from "next";
 
-import "@/app/globals.css";
-
-type LocaleLayoutProps = {
-  children: ReactNode;
-  params: LocaleParams;
-};
+import "@app/globals.css";
 
 export const generateStaticParams = () =>
   routing.locales.map((locale) => ({ locale }));
 
 export const generateMetadata = async ({
   params,
-}: Pick<LocaleLayoutProps, "params">): Promise<Metadata> => {
+}: LocalePageProps): Promise<Metadata> => {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "metadata" });
 

@@ -3,10 +3,9 @@ Candidate: Hasan Moosavi (حسن موسوی)
 Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
-This is the monorepo and database foundation, not a completed wallet assessment.
-The API starts with configuration, PostgreSQL, input validation and GET /health.
-The wallet schema, its database constraints and their tests are in place.
-Wallet/auth/admin routes, Swagger and money-movement tests are pending.
+This is not yet a completed wallet assessment. The database foundation, GET /health
+and authentication are in place and tested. Wallet, transfer, history and admin
+routes, Swagger and money-movement tests are pending.
 No real payment gateway or gift-card issuance is in scope.
 
 ARCHITECTURE
@@ -36,6 +35,48 @@ PostgreSQL itself rejects:
 The append-only rules also block TRUNCATE. To empty a local database, use
 npm run db:reset, which deletes its Docker volume.
 
+AUTHENTICATION
+All routes are under /api/v1 except GET /health. Every route requires a signed-in
+user unless it is explicitly public.
+  GET  /auth/csrf      public; returns { csrfToken } and sets the csrf_token cookie
+  POST /auth/register  public; { email, password }; 201 with { id, email, role }
+  POST /auth/login     public; { email, password }; 200 with { id, email, role }
+  POST /auth/refresh   refresh cookie; 200, replaces both session cookies
+  POST /auth/logout    revokes the current session; 204
+  GET  /auth/me        signed-in user; { id, email, role }
+- Registration creates the user, one empty wallet and the session in a single
+  transaction. Passwords need 8 to 128 characters with a digit and are stored as
+  Argon2id hashes.
+- Tokens travel only in HttpOnly, SameSite=Strict cookies and never in JSON. They
+  are Secure whenever NODE_ENV is production.
+- Access tokens last 5 minutes. A session lasts at most 7 days and refreshing does
+  not extend it. The database is checked on every request, so logout and
+  revocation take effect immediately.
+- Each refresh token works once. Reusing an old one revokes its session, so a
+  client must not send two refresh requests at the same time.
+- Every POST, PUT, PATCH and DELETE needs an Origin header listed in CORS_ORIGINS
+  and an X-CSRF-Token header equal to the csrf_token cookie. Non-browser clients
+  must send both themselves.
+- Limits per client address and minute: 10 for register and for login, 30 for
+  refresh, 100 for any other route. Counters live in the memory of one API process.
+- Errors are { code, message, requestId }. requestId is also in X-Request-Id.
+
+Example with curl against a local API:
+  API=http://localhost:4000/api/v1
+  CSRF=$(curl -s -c jar $API/auth/csrf | sed 's/.*:"\(.*\)".*/\1/')
+  curl -b jar -c jar -H "Origin: http://localhost:3000" -H "X-CSRF-Token: $CSRF" \
+    -H "Content-Type: application/json" \
+    -d '{"email":"a@example.test","password":"example-pass-1"}' $API/auth/register
+  curl -b jar $API/auth/me
+
+ADMINISTRATOR
+Registration always creates a USER. To create an ADMIN, set ADMIN_EMAIL and
+ADMIN_PASSWORD in the shell and run npm run admin:create, which writes to the
+database in .env. With the Docker stack:
+  docker compose -f compose.yaml -f compose.apps.yaml run --rm --no-deps \
+    -e ADMIN_EMAIL -e ADMIN_PASSWORD api node dist/scripts/create-admin.js
+It never changes an existing account. An administrator has no wallet.
+
 PLANNED MONEY MOVEMENT
 Atomic debit/credit/ledger/audit/idempotent response with deterministic row
 locks and a canonical request hash. Real PostgreSQL concurrency, rollback and
@@ -46,13 +87,16 @@ Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
 1. Run npm ci in the repository root.
 2. Copy .env.example to .env if you do not already have a local env. Configure
    both database URLs for the local assessment DB, never a shared live database.
-3. Set two independent JWT secrets (at least 32 characters) using:
+3. Set two different JWT secrets (at least 32 characters) using:
    node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 4. npm run db:up starts only PostgreSQL on 127.0.0.1:5433. It does not require
    JWT secrets. Development DB credentials in .env.example are local examples.
 5. npm run db:generate generates Prisma client. npm run db:migrate creates
    named development migrations; npm run db:deploy applies committed migrations.
    Both commands use the database in .env: check that it is the local one.
+   CORS_ORIGINS lists the exact browser origins, separated by commas. Set
+   TRUST_PROXY to the proxy addresses (for example 10.0.0.0/8) only when the API
+   runs behind one; otherwise clients could forge the address used for limits.
 6. npm run dev starts both apps; dev:api and dev:front target individual apps.
 7. npm run test needs the PostgreSQL from step 4. It creates a temporary database,
    applies every migration to it and drops it afterwards; the database in .env is
@@ -87,7 +131,8 @@ It checks publication policy, installs the lockfile with pinned npm, generates
 Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/tests
 and builds. It then builds both images and starts a fresh isolated
 Docker stack with migration/health checks and both frontend locales.
-API tests cover migrations, database constraints, amount parsing and health.
+API tests cover migrations, database constraints, amount parsing, health,
+registration races and rollback, login, sessions, CSRF, roles and log redaction.
 The frontend currently has no test files. A successful foundation pipeline does
 not cover money movement; those suites arrive with the wallet features.
 

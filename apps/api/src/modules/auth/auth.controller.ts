@@ -1,0 +1,117 @@
+import { CREDENTIAL_RATE_LIMIT } from "@auth/utils/auth.constants";
+import { Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
+import { Body, Controller, Req, Res } from "@nestjs/common";
+import { REFRESH_RATE_LIMIT } from "@auth/utils/auth.constants";
+import { clearSessionCookies } from "@auth/helpers/auth-cookies.helper";
+import { setSessionCookies } from "@auth/helpers/auth-cookies.helper";
+import { RotationOutcome } from "@auth/enums/rotation-outcome.enum";
+import { createCsrfToken } from "@auth/helpers/token.helper";
+import { SessionService } from "@auth/session.service";
+import { setCsrfCookie } from "@auth/helpers/auth-cookies.helper";
+import { ConfigService } from "@nestjs/config";
+import { AuthService } from "@auth/auth.service";
+import { RegisterDto } from "@auth/dto/register.dto";
+import { CurrentUser } from "@auth/decorators/current-user.decorator";
+import { readCookie } from "@auth/helpers/auth-cookies.helper";
+import { AuthCookie } from "@auth/enums/auth-cookie.enum";
+import { ErrorCode } from "@common/enums/error-code.enum";
+import { ConfigKey } from "@config/enums/config-key.enum";
+import { AuthRoute } from "@auth/enums/auth-route.enum";
+import { AppError } from "@common/errors/app.error";
+import { LoginDto } from "@auth/dto/login.dto";
+import { Throttle } from "@nestjs/throttler";
+import { Public } from "@auth/decorators/public.decorator";
+
+import type { CsrfTokenResponse } from "@auth/types/auth.types";
+import type { AuthenticatedUser } from "@giftcard/types";
+import type { Request, Response } from "express";
+import type { AppConfig } from "@config/types/config.types";
+
+@Controller(AuthRoute.ROOT)
+export class AuthController {
+  private readonly secureCookies: boolean;
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly sessionsService: SessionService,
+    configService: ConfigService,
+  ) {
+    this.secureCookies = configService.getOrThrow<AppConfig>(
+      ConfigKey.APP,
+    ).secureCookies;
+  }
+
+  @Public()
+  @Get(AuthRoute.CSRF)
+  issueCsrfToken(
+    @Res({ passthrough: true }) response: Response,
+  ): CsrfTokenResponse {
+    const csrfToken = createCsrfToken();
+    setCsrfCookie(response, csrfToken, this.secureCookies);
+    return { csrfToken };
+  }
+
+  @Public()
+  @Throttle(CREDENTIAL_RATE_LIMIT)
+  @Post(AuthRoute.REGISTER)
+  async register(
+    @Body() credentials: RegisterDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthenticatedUser> {
+    const { user, tokens } = await this.authService.register(credentials);
+    setSessionCookies(response, tokens, this.secureCookies);
+    return user;
+  }
+
+  @Public()
+  @Throttle(CREDENTIAL_RATE_LIMIT)
+  @HttpCode(HttpStatus.OK)
+  @Post(AuthRoute.LOGIN)
+  async login(
+    @Body() credentials: LoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthenticatedUser> {
+    const { user, tokens } = await this.authService.login(credentials);
+    setSessionCookies(response, tokens, this.secureCookies);
+    return user;
+  }
+
+  @Public()
+  @Throttle(REFRESH_RATE_LIMIT)
+  @HttpCode(HttpStatus.OK)
+  @Post(AuthRoute.REFRESH)
+  async refresh(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AuthenticatedUser> {
+    const rotation = await this.sessionsService.rotate(
+      readCookie(request, AuthCookie.REFRESH_TOKEN),
+    );
+    if (rotation.outcome === RotationOutcome.REJECTED)
+      clearSessionCookies(response, this.secureCookies);
+    if (rotation.outcome !== RotationOutcome.ROTATED)
+      throw new AppError(ErrorCode.UNAUTHENTICATED);
+
+    setSessionCookies(response, rotation.tokens, this.secureCookies);
+    return rotation.user;
+  }
+
+  @Public()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post(AuthRoute.LOGOUT)
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    await this.sessionsService.revoke(
+      readCookie(request, AuthCookie.REFRESH_TOKEN),
+      readCookie(request, AuthCookie.ACCESS_TOKEN),
+    );
+    clearSessionCookies(response, this.secureCookies);
+  }
+
+  @Get(AuthRoute.ME)
+  me(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
+    return user;
+  }
+}
