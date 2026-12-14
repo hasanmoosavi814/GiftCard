@@ -35,6 +35,8 @@ export const envSchema = z
       ),
 
     TRUST_PROXY: z.string().trim().default(""),
+
+    DEMO_TOP_UP_ENABLED: z.enum(["true", "false"]).default("false"),
   })
   .refine((env) => env.JWT_SECRET !== env.JWT_REFRESH_SECRET, {
     path: ["JWT_REFRESH_SECRET"],
