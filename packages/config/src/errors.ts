@@ -1,7 +1,9 @@
-import type { ErrorCode, FriendlyError } from "@giftcard/types";
+import { ErrorCode } from "@giftcard/types";
+
+import type { FriendlyError } from "@giftcard/types";
 
 /**
- * User-facing copy for every GraphQL error code.
+ * User-facing copy for every API error code.
  *
  * Lives in a shared package so the API can assert that every code it emits
  * has a message, and the frontend can render it without a round trip.
@@ -9,11 +11,14 @@ import type { ErrorCode, FriendlyError } from "@giftcard/types";
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   // Auth / Session
   UNAUTHENTICATED: "Please sign in to continue.",
+  INVALID_CREDENTIALS: "Email or password is incorrect.",
   INVALID_SESSION: "Your session has expired. Please sign in again.",
   INVALID_TOKEN: "Invalid or expired authentication token.",
 
   // Authorization
   FORBIDDEN: "You do not have permission to perform this action.",
+  CSRF_INVALID:
+    "Your request could not be verified. Please refresh and try again.",
   INSUFFICIENT_ROLE: "Your role does not allow this operation.",
   INVALID_ROLE: "Invalid role specified.",
 
@@ -26,6 +31,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   CONFLICT: "This action conflicts with existing data.",
   DUPLICATE_ENTRY: "This item already exists.",
   EMAIL_ALREADY_EXISTS: "This email is already in use.",
+  EMAIL_UNAVAILABLE: "This email cannot be used.",
   USERNAME_TAKEN: "This username is already taken.",
 
   // Validation
@@ -36,6 +42,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
 
   // Rate Limit
   TOO_MANY_REQUESTS: "Too many requests. Please try again later.",
+  RATE_LIMITED: "Too many requests. Please try again later.",
   RATE_LIMIT_EXCEEDED: "Rate limit exceeded.",
 
   // Server
@@ -48,9 +55,11 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
 
 const HTTP_STATUS: Record<ErrorCode, number> = {
   UNAUTHENTICATED: 401,
+  INVALID_CREDENTIALS: 401,
   INVALID_SESSION: 401,
   INVALID_TOKEN: 401,
   FORBIDDEN: 403,
+  CSRF_INVALID: 403,
   INSUFFICIENT_ROLE: 403,
   INVALID_ROLE: 400,
   NOT_FOUND: 404,
@@ -59,12 +68,14 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
   CONFLICT: 409,
   DUPLICATE_ENTRY: 409,
   EMAIL_ALREADY_EXISTS: 409,
+  EMAIL_UNAVAILABLE: 409,
   USERNAME_TAKEN: 409,
   BAD_USER_INPUT: 400,
   VALIDATION_ERROR: 400,
   REQUIRED_FIELD: 400,
   INVALID_FORMAT: 400,
   TOO_MANY_REQUESTS: 429,
+  RATE_LIMITED: 429,
   RATE_LIMIT_EXCEEDED: 429,
   INTERNAL_SERVER_ERROR: 500,
   DATABASE_ERROR: 500,
@@ -76,25 +87,29 @@ const HTTP_STATUS: Record<ErrorCode, number> = {
  * server fault and must never leak its underlying detail to the client.
  */
 const USER_MISTAKE_CODES = new Set<ErrorCode>([
-  "UNAUTHENTICATED",
-  "INVALID_SESSION",
-  "INVALID_TOKEN",
-  "FORBIDDEN",
-  "INSUFFICIENT_ROLE",
-  "INVALID_ROLE",
-  "NOT_FOUND",
-  "USER_NOT_FOUND",
-  "RECORD_NOT_FOUND",
-  "CONFLICT",
-  "DUPLICATE_ENTRY",
-  "EMAIL_ALREADY_EXISTS",
-  "USERNAME_TAKEN",
-  "BAD_USER_INPUT",
-  "VALIDATION_ERROR",
-  "REQUIRED_FIELD",
-  "INVALID_FORMAT",
-  "TOO_MANY_REQUESTS",
-  "RATE_LIMIT_EXCEEDED",
+  ErrorCode.UNAUTHENTICATED,
+  ErrorCode.INVALID_CREDENTIALS,
+  ErrorCode.INVALID_SESSION,
+  ErrorCode.INVALID_TOKEN,
+  ErrorCode.FORBIDDEN,
+  ErrorCode.CSRF_INVALID,
+  ErrorCode.INSUFFICIENT_ROLE,
+  ErrorCode.INVALID_ROLE,
+  ErrorCode.NOT_FOUND,
+  ErrorCode.USER_NOT_FOUND,
+  ErrorCode.RECORD_NOT_FOUND,
+  ErrorCode.CONFLICT,
+  ErrorCode.DUPLICATE_ENTRY,
+  ErrorCode.EMAIL_ALREADY_EXISTS,
+  ErrorCode.EMAIL_UNAVAILABLE,
+  ErrorCode.USERNAME_TAKEN,
+  ErrorCode.BAD_USER_INPUT,
+  ErrorCode.VALIDATION_ERROR,
+  ErrorCode.REQUIRED_FIELD,
+  ErrorCode.INVALID_FORMAT,
+  ErrorCode.TOO_MANY_REQUESTS,
+  ErrorCode.RATE_LIMITED,
+  ErrorCode.RATE_LIMIT_EXCEEDED,
 ]);
 
 export function isUserMistake(code: ErrorCode): boolean {

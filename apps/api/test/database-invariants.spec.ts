@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 
-import { MAX_MINOR_UNITS } from "@/common/money/minor-units";
-import { PrismaService } from "@/prisma/prisma.service";
+import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
+import { PrismaService } from "@database/prisma.service";
 
 import { createWallet } from "./fixtures";
 import { runPrismaCli } from "./prisma-cli";

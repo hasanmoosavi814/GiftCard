@@ -15,7 +15,6 @@
 security-reports
 graphify-out
 apps/api/src/generated
-apps/api/schema.gql
 **/node_modules
 **/.next
 **/.turbo

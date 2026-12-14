@@ -58,9 +58,6 @@
       "cache": true,
       "inputs": ["prisma/schema.prisma", "prisma.config.ts"],
       "outputs": ["src/generated/prisma/**"]
-    },
-    "codegen": {
-      "cache": false
     }
   }
 }

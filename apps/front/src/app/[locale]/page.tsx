@@ -1,14 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { LocaleSwitcher } from "@/components/locale-switcher";
-import { resolveLocale } from "@/i18n/resolve-locale";
+import { LocaleSwitcher } from "@components/locale-switcher";
+import { resolveLocale } from "@i18n/helpers/resolve-locale";
 
-import { type LocaleParams } from "@/i18n/resolve-locale";
+import type { LocalePageProps } from "@app/types/page.types";
 
-type HomePageProps = {
-  params: LocaleParams;
-};
-
-const HomePage = async ({ params }: HomePageProps) => {
+const HomePage = async ({ params }: LocalePageProps) => {
   await resolveLocale(params);
   const t = await getTranslations("home");
 
