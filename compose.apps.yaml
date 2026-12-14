@@ -41,6 +41,7 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required for the app stack}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       TRUST_PROXY: ${TRUST_PROXY:-}
+      DEMO_TOP_UP_ENABLED: ${DEMO_TOP_UP_ENABLED:-false}
     ports:
       - "127.0.0.1:${API_PORT:-4000}:4000"
     security_opt:

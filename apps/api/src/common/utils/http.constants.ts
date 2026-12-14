@@ -29,6 +29,7 @@ export const CORS_ALLOWED_HEADERS = [
   HttpHeader.IDEMPOTENCY_KEY,
 ];
 export const CORS_EXPOSED_HEADERS = [
+  HttpHeader.IDEMPOTENCY_REPLAYED,
   HttpHeader.REQUEST_ID,
   HttpHeader.RETRY_AFTER,
 ];

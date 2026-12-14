@@ -1,4 +1,6 @@
 import { HttpStatus } from "@nestjs/common";
+import { PostgresErrorCode } from "@common/enums/postgres-error-code.enum";
+import { PrismaErrorCode } from "@common/enums/prisma-error-code.enum";
 import { ErrorCode } from "@common/enums/error-code.enum";
 
 export const STACK_FRAME_PATTERN = /^\s+at /;
@@ -14,3 +16,14 @@ export const ERROR_CODE_BY_CLIENT_STATUS: Record<number, ErrorCode> = {
   [HttpStatus.UNSUPPORTED_MEDIA_TYPE]: ErrorCode.BAD_USER_INPUT,
   [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.RATE_LIMITED,
 };
+
+export const RETRYABLE_DATABASE_CODES: string[] = [
+  PrismaErrorCode.DATABASE_UNREACHABLE,
+  PrismaErrorCode.CONNECTION_CLOSED,
+  PrismaErrorCode.POOL_TIMEOUT,
+  PrismaErrorCode.TRANSACTION_TIMEOUT,
+  PrismaErrorCode.WRITE_CONFLICT,
+  PostgresErrorCode.SERIALIZATION_FAILURE,
+  PostgresErrorCode.DEADLOCK_DETECTED,
+  PostgresErrorCode.LOCK_NOT_AVAILABLE,
+];
