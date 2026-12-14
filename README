@@ -59,7 +59,10 @@ user unless it is explicitly public.
   and an X-CSRF-Token header equal to the csrf_token cookie. Non-browser clients
   must send both themselves.
 - Limits per client address and minute: 10 for register and for login, 30 for
-  refresh, 100 for any other route. Counters live in the memory of one API process.
+  refresh, 100 for other routes except money mutations, which allow 30.
+  Private routes additionally enforce their limit per authenticated user,
+  independent of IP or session changes. Counters live in one API process;
+  multiple replicas require shared limiter storage or a trusted shared gateway.
 - Errors are { code, message, requestId }. requestId is also in X-Request-Id.
 
 Example with curl against a local API:
@@ -162,7 +165,8 @@ Frontend health checks /en; CI checks /en and /ar.
 Only NEXT_PUBLIC_API_URL is provided as a public frontend build argument;
 default http://localhost:4000/api/v1 is for local demos. Private env/secrets,
 Git metadata, Markdown and local caches are excluded from the build context.
-The API currently has no wallet routes; do not interpret startup as task completion.
+Wallet and transfer routes are implemented; history, admin and Swagger remain
+pending. Startup alone is not evidence that the full assessment is complete.
 
 CI
 .github/workflows/ci.yml runs on develop pushes, PRs to main/develop,

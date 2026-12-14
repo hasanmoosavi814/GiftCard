@@ -1,6 +1,7 @@
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { DEFAULT_RATE_LIMIT } from "@auth/utils/auth.constants";
 import { AccessTokenGuard } from "@auth/guards/access-token.guard";
+import { ActorThrottleGuard } from "@auth/guards/actor-throttle.guard";
 import { SessionService } from "@auth/session.service";
 import { AuthController } from "@auth/auth.controller";
 import { AuthService } from "@auth/auth.service";
@@ -22,6 +23,7 @@ import { Module } from "@nestjs/common";
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: AccessTokenGuard },
+    { provide: APP_GUARD, useClass: ActorThrottleGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })

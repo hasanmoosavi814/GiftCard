@@ -2,6 +2,7 @@ import { Injectable, OnModuleInit } from "@nestjs/common";
 import { Logger, OnModuleDestroy } from "@nestjs/common";
 import { DATABASE_CONNECTION_TIMEOUT_MS } from "@database/utils/database.constants";
 import { DatabaseLogMessage } from "@database/enums/database-log-message.enum";
+import { describeErrorSafely } from "@common/helpers/error.helper";
 import { PrismaClient } from "@generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -36,7 +37,10 @@ export class PrismaService
       await this.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
-      this.logger.error(DatabaseLogMessage.HEALTH_CHECK_FAILED, error as Error);
+      this.logger.error(
+        DatabaseLogMessage.HEALTH_CHECK_FAILED,
+        describeErrorSafely(error),
+      );
       return false;
     }
   }

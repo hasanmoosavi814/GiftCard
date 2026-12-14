@@ -1,19 +1,31 @@
-import { MoneyOperation } from "@generated/prisma/enums";
+import { MoneyOperation, UserStatus } from "@generated/prisma/enums";
 
 import type { DailyTopUps } from "@transactions/types/transactions.types";
 import type { LockedWallet } from "@transactions/types/transactions.types";
 import type { Prisma } from "@generated/prisma/client";
 
-export const lockWallets = (
+export const lockWallets = async (
   transaction: Prisma.TransactionClient,
   userIds: string[],
-): Promise<LockedWallet[]> =>
-  transaction.$queryRaw<LockedWallet[]>`
+): Promise<LockedWallet[]> => {
+  const wallets = await transaction.$queryRaw<LockedWallet[]>`
     SELECT "id", "userId", "balance", "currency"
     FROM "Wallet"
     WHERE "userId" = ANY(${userIds}::uuid[])
     ORDER BY "id"
     FOR UPDATE`;
+  const activeUsers = await transaction.$queryRaw<
+    Array<Pick<LockedWallet, "userId">>
+  >`
+    SELECT "id" AS "userId"
+    FROM "User"
+    WHERE "id" = ANY(${wallets.map(({ userId }) => userId)}::uuid[])
+      AND "status" = ${UserStatus.ACTIVE}::"UserStatus"
+    ORDER BY "id"
+    FOR SHARE`;
+  const activeIds = new Set(activeUsers.map(({ userId }) => userId));
+  return wallets.filter(({ userId }) => activeIds.has(userId));
+};
 
 export const readDatabaseTime = async (
   transaction: Prisma.TransactionClient,

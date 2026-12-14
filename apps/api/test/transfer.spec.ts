@@ -1,6 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
 import { PrismaService } from "@database/prisma.service";
@@ -332,6 +332,86 @@ describe("transfers", () => {
   });
 
   describe("rejections", () => {
+    it("limits the authenticated actor even when client addresses change", async () => {
+      const { sender, recipient } = await openPair();
+      for (let count = 0; count < 30; count += 1) {
+        const response = await transfer(
+          sender.client.clone(),
+          recipient.email,
+          "1",
+        );
+        expect(response.status).toBe(201);
+      }
+
+      const blocked = await transfer(
+        sender.client.clone(),
+        recipient.email,
+        "1",
+      );
+      expect(blocked.status).toBe(429);
+      expect(blocked.json.code).toBe("RATE_LIMITED");
+      expect(blocked.headers.get("Retry-After")).toBeTruthy();
+      expect(await readBalance(sender)).toBe(9970n);
+      expect(await readBalance(recipient)).toBe(30n);
+      const another = await openWallet("100");
+      expect(
+        (await transfer(another.client, recipient.email, "1")).status,
+      ).toBe(201);
+    });
+
+    it("rechecks recipient eligibility after waiting for its wallet lock", async () => {
+      const { sender, recipient } = await openPair();
+      let pending: ReturnType<typeof transfer> | undefined;
+
+      await prisma.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT "id" FROM "Wallet" WHERE "id" = ${recipient.walletId}::uuid FOR UPDATE`;
+        pending = transfer(sender.client, recipient.email, "100");
+        await vi.waitFor(async () => {
+          const [{ blocked }] = await prisma.$queryRaw<[{ blocked: bigint }]>`
+            SELECT count(*)::bigint AS "blocked"
+            FROM pg_stat_activity
+            WHERE datname = current_database()
+              AND pid <> pg_backend_pid()
+              AND wait_event_type = 'Lock'
+              AND query LIKE '%FOR UPDATE%'`;
+          expect(blocked).toBeGreaterThan(0n);
+        });
+        await transaction.user.update({
+          where: { id: recipient.userId },
+          data: { status: "DISABLED" },
+        });
+      });
+
+      if (!pending) throw new Error("Transfer request did not start.");
+      const response = await pending;
+      expect(response.status).toBe(404);
+      expect(response.json.code).toBe("RECIPIENT_UNAVAILABLE");
+      expect(await readBalance(sender)).toBe(10000n);
+      expect(await readBalance(recipient)).toBe(0n);
+      expect(await countTransfers(sender)).toBe(0);
+    });
+
+    it("treats SQL-shaped recipient input as data and rejects SQL-shaped amounts", async () => {
+      const { sender, recipient } = await openPair();
+      const unavailable = await transfer(
+        sender.client,
+        "'OR'1'='1@" + randomUUID() + ".test",
+        "1",
+      );
+      expect(unavailable.status).toBe(404);
+      expect(unavailable.json.code).toBe("RECIPIENT_UNAVAILABLE");
+
+      const invalid = await transfer(
+        sender.client,
+        recipient.email,
+        "1;DROP TABLE Wallet",
+      );
+      expect(invalid.status).toBe(400);
+      expect(await readBalance(sender)).toBe(10000n);
+      expect(await readBalance(recipient)).toBe(0n);
+      expect(await countTransfers(sender)).toBe(0);
+    });
+
     it("refuses invalid, self and unauthorized transfers without effect", async () => {
       const { sender, recipient } = await openPair();
       const key = { "Idempotency-Key": randomUUID() };
