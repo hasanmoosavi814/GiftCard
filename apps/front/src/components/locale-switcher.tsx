@@ -1,13 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-
-import { type AppLocale } from "@/i18n/routing";
-
-const getLanguageName = (locale: AppLocale) =>
-  new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
+import { Link, usePathname } from "@i18n/navigation";
+import { getLanguageName } from "@i18n/helpers/get-language-name";
+import { routing } from "@i18n/routing";
 
 export const LocaleSwitcher = () => {
   const activeLocale = useLocale();

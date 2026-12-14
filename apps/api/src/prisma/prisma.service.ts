@@ -1,9 +1,9 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { Logger, OnModuleDestroy } from "@nestjs/common";
-import { PrismaClient } from "@/generated/prisma/client";
+import { DATABASE_CONNECTION_TIMEOUT_MS } from "@database/utils/database.constants";
+import { DatabaseLogMessage } from "@database/enums/database-log-message.enum";
+import { PrismaClient } from "@generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-
-const DATABASE_CONNECTION_TIMEOUT_MS = 15_000;
 
 @Injectable()
 export class PrismaService
@@ -18,14 +18,13 @@ export class PrismaService
         connectionString: process.env.DATABASE_URL,
         connectionTimeoutMillis: DATABASE_CONNECTION_TIMEOUT_MS,
       }),
-      log:
-        process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
+      log: ["warn"],
     });
   }
 
   async onModuleInit(): Promise<void> {
     await this.$connect();
-    this.logger.log("Connected to PostgreSQL");
+    this.logger.log(DatabaseLogMessage.CONNECTED);
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -37,7 +36,7 @@ export class PrismaService
       await this.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
-      this.logger.error("Database health check failed", error as Error);
+      this.logger.error(DatabaseLogMessage.HEALTH_CHECK_FAILED, error as Error);
       return false;
     }
   }

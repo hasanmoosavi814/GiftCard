@@ -4,7 +4,7 @@ import next from "@next/eslint-plugin-next";
 import { appImportAliasPatterns, baseConfig } from "./base.js";
 
 const LOCALIZED_NAVIGATION_MESSAGE =
-  "Use the locale-aware version from @/i18n/navigation.";
+  "Use the locale-aware version from @i18n/navigation.";
 
 const PHYSICAL_DIRECTION_CLASS =
   "/(^|[\\s:])!?-?(m[lr]|p[lr]|left|right|scroll-[mp][lr]|rounded-([lr]|tl|tr|bl|br)|border-[lr]|text-(left|right)|float-(left|right)|clear-(left|right))($|[\\s\\[-])/";

@@ -1,37 +1,21 @@
-import { ConfigService } from "@nestjs/config";
+import { configureApp } from "@/configure-app";
+import { LISTEN_HOST } from "@common/utils/http.constants";
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./modules/app.module";
+import { AppModule } from "@/modules/app.module";
 import { Logger } from "@nestjs/common";
 
-import type { AppConfig } from "./config/configuration";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import "reflect-metadata";
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bodyParser: false,
     logger: ["error", "warn", "log"],
   });
+  const { port, corsOrigins, isProduction } = configureApp(app);
 
-  const configService = app.get(ConfigService);
-  const { port, corsOrigins, isProduction } =
-    configService.getOrThrow<AppConfig>("app");
-
-  app.enableCors({
-    origin: corsOrigins,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "X-Request-Id",
-      "Idempotency-Key",
-    ],
-    maxAge: 86400,
-  });
-
-  app.enableShutdownHooks();
-
-  await app.listen(port, "0.0.0.0");
+  await app.listen(port, LISTEN_HOST);
 
   const logger = new Logger("Bootstrap");
   logger.log(`API listening on http://localhost:${port}`);

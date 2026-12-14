@@ -2,6 +2,8 @@ import { z } from "zod";
 import { APP_ROLES } from "@giftcard/types";
 
 const MAX_EMAIL_LENGTH = 254;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const emailSchema = z
@@ -15,7 +17,8 @@ export const emailSchema = z
 export const passwordSchema = z
   .string()
   .min(1, "Password is required!")
-  .min(6, "Password must be at least 6 characters! ")
+  .min(MIN_PASSWORD_LENGTH, "Password must be at least 8 characters!")
+  .max(MAX_PASSWORD_LENGTH, "Password is too long!")
   .regex(/\d/, "Password must contain at least one number!");
 
 export const roleSchema = z.enum(APP_ROLES);
@@ -42,19 +45,21 @@ export const credentialsSchema = z
 
 export type CredentialsValues = z.infer<typeof credentialsSchema>;
 
-/** Sign-in payload accepted by the `login` GraphQL mutation. */
+/** Sign-in payload accepted by `POST /auth/login`. */
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Password is required!"),
+  password: z
+    .string()
+    .min(1, "Password is required!")
+    .max(MAX_PASSWORD_LENGTH, "Password is too long!"),
 });
 
 export type LoginValues = z.infer<typeof loginSchema>;
 
-/** Sign-up payload accepted by the `register` GraphQL mutation. */
+/** Sign-up payload accepted by `POST /auth/register`. */
 export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
-  fullName: z.string().trim().min(1, "Full name is required!").max(120),
 });
 
 export type RegisterValues = z.infer<typeof registerSchema>;
