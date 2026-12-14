@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Turborepo builds the shared packages first, then type-checks both apps.
+# Cached runs are near-instant when nothing changed.
+npm run typecheck

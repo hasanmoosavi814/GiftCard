@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Solution-style root config. It compiles nothing itself; it declares how the composite shared packages relate so editors and `tsc --build` resolve them. The two apps type-check through their own configs (`npm run typecheck`), because Next.js and Nest each need settings that cannot be composite.",
+  "files": [],
+  "references": [
+    { "path": "./packages/types" },
+    { "path": "./packages/config" },
+    { "path": "./packages/validation" },
+    { "path": "./packages/ui" }
+  ]
+}

@@ -1,0 +1,390 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Tailwind v4 does not scan node_modules, and workspace packages are symlinked
+ * there. Register the shared UI package explicitly so its utility classes are
+ * emitted.
+ */
+@source "../../../../packages/ui/src";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* ======== Radius ============ */
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+
+  /* ========= Fluid Typography Scale ============ */
+  --font-size-xs: clamp(0.75rem, 0.72rem + 0.2vw, 0.8125rem);
+  --font-size-sm: clamp(0.875rem, 0.84rem + 0.25vw, 0.9375rem);
+  --font-size-base: clamp(1rem, 0.96rem + 0.3vw, 1.0625rem);
+  --font-size-lg: clamp(1.125rem, 1.06rem + 0.35vw, 1.25rem);
+  --font-size-xl: clamp(1.25rem, 1.16rem + 0.45vw, 1.5rem);
+
+  --font-size-2xl: clamp(1.5rem, 1.32rem + 0.65vw, 1.875rem);
+  --font-size-3xl: clamp(1.875rem, 1.6rem + 0.9vw, 2.25rem);
+  --font-size-4xl: clamp(2.25rem, 1.85rem + 1.2vw, 3rem);
+  --font-size-5xl: clamp(3rem, 2.4rem + 1.8vw, 3.75rem);
+  --font-size-6xl: clamp(3.75rem, 3rem + 2.2vw, 4.5rem);
+  --font-size-7xl: clamp(4.5rem, 3.5rem + 2.8vw, 6rem);
+  --font-size-8xl: clamp(6rem, 4.5rem + 3.6vw, 8rem);
+  --font-size-9xl: clamp(8rem, 6rem + 4.5vw, 10rem);
+
+  /* ========== Width Tokens ======== */
+  --w-xxs: 44px;
+  --w-xs: 60px;
+  --w-s: 68px;
+  --w-sm: 78px;
+  --w-md: 110px;
+  --w-md2: 147px;
+  --w-md3: 188px;
+  --w-md4: 200px;
+  --w-md5: 212px;
+  --w-md6: 216px;
+  --w-md7: 227px;
+  --w-lg: 240px;
+  --w-lg2: 253px;
+  --w-xl: min(95vw, 424px);
+  --w-2xl: min(95vw, 432px);
+
+  --color-primary: oklch(26.21% 0.009 248.19); /* 01  #212529 */
+  --color-primary-foreground: oklch(95.36% 0.029 87.55); /* 02  #F8EFDA */
+  --color-secondary: oklch(83.42% 0.117 87.43); /* 03  #E9C46A */
+  --color-accent: oklch(88.173% 0.08938 217.578); /* 04  #91E7FF */
+  --color-accent-foreground: oklch(97.745% 0.01773 214.68); /* 05  #EBFBFF */
+
+  --color-danger: oklch(62.872% 0.25687 29.124); /* 06  #FF0404 */
+  --color-error: oklch(0.5675 0.232856 29.2339); /*   #df0000 */
+  --color-success: oklch(79.45% 0.264 141.47); /* 07  #2DE200 */
+
+  --color-white: oklch(100% 0.00011 271.152); /* 08  #FFFFFF */
+  --color-muted: oklch(93.705% 0.00011 271.152); /* 09  #EAEAEA */
+  --color-light-gray: oklch(95.213% 0.00011 271.152); /* 10  #EFEFEF */
+  --color-mid-gray: oklch(75.402% 0.00009 271.152); /* 11  #AFAFAF */
+  --color-dark-gray: oklch(65.666% 0.00007 271.152); /* 12  #919191 */
+  --color-mid-primary: oklch(34.51% 0.013 248.21);
+  --color-darkest-gray: oklch(0.5624 0 0); /* 33 #757575*/
+  --color-super-dark-gray: oklch(0.5103 0 0); /* 31 ##666666 */
+  --color-ultra-dark-gray: oklch(0.5103 0 0 / 69.8%); /* 32 #666666B2 */
+
+  --color-background: var(--color-white); /* 13  #FFFFFF (== 08) */
+  --color-foreground: var(--color-primary); /* 14  #212529 (== 01) */
+  --color-border: var(--color-light-gray); /* 15  #EFEFEF (== 10) */
+  --color-input: var(--color-white); /* 16  #FFFFFF (== 08) */
+
+  --color-deepNavy: oklch(24.6% 0.164 267.77); /* 17  #09006D */
+  --color-lavender: oklch(83.22% 0.083 270.22); /* 18  #B3C6FF */
+  --color-softLavender: oklch(89.96% 0.052 288.93); /* 19  #DCD9FF */
+  --color-amberRust: oklch(57.75% 0.139 57.25); /* 20  #B56001 */
+  --color-peachCream: oklch(94.77% 0.039 71.04); /* 21  #FFEAD2 */
+  --color-emeraldLeaf: oklch(53.54% 0.18 142.07); /* 22  #0C8501 */
+  --color-softMint: oklch(91.81% 0.17 139.23); /* 23  #A6FF8E */
+  --color-freshMint: oklch(94.25% 0.085 166.96); /* 24  #B4FFE0 */
+  --color-vividMagenta: oklch(58% 0.269 326.48); /* 25  #C400CB */
+  --color-brightOrchid: oklch(78.49% 0.209 326.14); /* 26  #FB82FF */
+  --color-softOrchid: oklch(97.23% 0.023 323.61); /* 27  #FEF1FF */
+  --color-sunsetAmber: oklch(73.41% 0.179 56.11); /* 28  #FB8502 */
+  --color-cyan: oklch(71.5% 0.143 215.221); /* 29  #00B8DB */
+  --color-legal: oklch(90.57% 0.173 119.82); /* 30  #D2F05E */
+  --color-charcoal: oklch(0.35 0.015 255); /* 34 #343A40 */
+  --color-neutral-300: oklch(78% 0.00009 271); /* 35 #BDBDBD */
+  --color-neutral-500: oklch(44% 0.0002 271); /* 36 #6B7280 */
+  --color-overlayGray: oklch(83% 0.00009 271); /* 37 #D0D0D0CC */
+  --color-ashGray: oklch(0.67 0 0); /* 38 #969696 */
+  --color-paperGray: oklch(0.94 0 0); /* 39 #F2F2F2 */
+
+  --color-primary: oklch(26.21% 0.009 248.19);
+  --color-primary-foreground: oklch(95.36% 0.029 87.55);
+  --color-secondary: oklch(83.42% 0.117 87.43);
+  --color-accent: oklch(88.173% 0.08938 217.578);
+  --color-accent-foreground: oklch(97.745% 0.01773 214.68);
+  --color-danger: oklch(62.872% 0.25687 29.124);
+  --color-success: oklch(79.45% 0.264 141.47);
+  --color-third: oklch(34.51% 0.013 248.21);
+  --color-white: oklch(100% 0.00011 271.152);
+  --color-muted: oklch(93.705% 0.00011 271.152);
+  --color-dark-gray: oklch(65.666% 0.00007 271.152);
+  --color-mid-gray: oklch(75.402% 0.00009 271.152);
+  --color-light-gray: oklch(95.213% 0.00011 271.152);
+  --color-light-violet: oklch(92.481% 0.04328 301.627);
+  --color-dark-violet: oklch(57.794% 0.2975 306.102);
+  --color-input: oklch(100% 0.00011 271.152);
+  --color-deepNavy: oklch(24.6% 0.164 267.77);
+  --color-lavender: oklch(83.22% 0.083 270.22);
+  --color-softLavender: oklch(89.96% 0.052 288.93);
+  --color-amberRust: oklch(57.75% 0.139 57.25);
+  --color-peachCream: oklch(94.77% 0.039 71.04);
+  --color-emeraldLeaf: oklch(53.54% 0.18 142.07);
+  --color-midMint: oklch(62.56% 0.208 141.46);
+  --color-softMint: oklch(91.81% 0.17 139.23);
+  --color-freshMit: oklch(94.25% 0.085 166.96);
+  --color-vividMagenta: oklch(58% 0.269 326.48);
+  --color-brightOrchid: oklch(78.49% 0.209 326.14);
+  --color-softOrchid: oklch(97.23% 0.023 323.61);
+  --color-sunsetAmber: oklch(73.41% 0.179 56.11);
+  --color-cyanDark: oklch(50.23% 0.113 239.13);
+  --color-cyan: oklch(71.5% 0.143 215.221);
+  --color-cyanMid: oklch(55.74% 0.094 199.5);
+  --color-legal: oklch(90.57% 0.173 119.82);
+  --color-softAccent: oklch(95.91% 0.053 199.23); /* 31  #00B8DB */
+  --color-cyanMid: oklch(55.74% 0.094 199.5); /* 32  #00B8DB */
+  --color-cyanDark: oklch(50.23% 0.113 239.13); /* 33  #00B8DB */
+
+  /* Abolfazl Refactor */
+  --color-navlinks: oklch(26.21% 0.009 248.19); /* #212529 */
+  --color-border-gray: oklch(0.7826 0 0); /*  #b8b8b8 */
+  --color-table-footer: oklch(0.9655 0.0651 139) /* #deffd5 */;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-BlackItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-BlackItalic.woff") format("woff");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-HeavyItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-HeavyItalic.woff") format("woff");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-Bold.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-Bold.woff") format("woff");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-LightItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-LightItalic.woff") format("woff");
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-Medium.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-Medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-Regular.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-Regular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-SemiboldItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-SemiboldItalic.woff") format("woff");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-LightItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-LightItalic.woff") format("woff");
+  font-weight: 300;
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-ThinItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-ThinItalic.woff") format("woff");
+  font-weight: 100;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-SemiboldItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-SemiboldItalic.woff") format("woff");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-HeavyItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-HeavyItalic.woff") format("woff");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GiftCard";
+  src:
+    url("/assets/fonts/SFProDisplay-BlackItalic.woff2") format("woff2"),
+    url("/assets/fonts/SFProDisplay-BlackItalic.woff") format("woff");
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "rochester";
+  src: url("/assets/fonts/rochester-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family:
+      "GiftCard",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      Arial,
+      sans-serif;
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .dark {
+    --color-background: oklch(14% 0.01 248.19);
+    --color-foreground: oklch(97% 0 271.152);
+    --color-border: oklch(28% 0.01 248.19);
+    --color-input: oklch(18% 0.01 248.19);
+  }
+}
+
+@layer utilities {
+  .font-brand {
+    font-family:
+      "GiftCard",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      Arial,
+      sans-serif;
+  }
+  .rounded-theme {
+    border-radius: var(--radius);
+  }
+
+  .text-xs2 {
+    font-size: var(--font-size-xs);
+  }
+  .text-sm2 {
+    font-size: var(--font-size-sm);
+  }
+  .text-base2 {
+    font-size: var(--font-size-base);
+  }
+  .text-lg2 {
+    font-size: var(--font-size-lg);
+  }
+  .text-xl2 {
+    font-size: var(--font-size-xl);
+  }
+  .text-2xl2 {
+    font-size: var(--font-size-2xl);
+  }
+  .text-3xl2 {
+    font-size: var(--font-size-3xl);
+  }
+  .text-4xl2 {
+    font-size: var(--font-size-4xl);
+  }
+  .text-5xl2 {
+    font-size: var(--font-size-5xl);
+  }
+  .text-6xl2 {
+    font-size: var(--font-size-6xl);
+  }
+  .text-7xl2 {
+    font-size: var(--font-size-7xl);
+  }
+  .text-8xl2 {
+    font-size: var(--font-size-8xl);
+  }
+  .text-9xl2 {
+    font-size: var(--font-size-9xl);
+  }
+
+  .w-xxs2 {
+    width: var(--w-xxs);
+  }
+  .w-xs2 {
+    width: var(--w-xs);
+  }
+  .w-s2 {
+    width: var(--w-s);
+  }
+  .w-sm2 {
+    width: var(--w-sm);
+  }
+  .w-md2 {
+    width: var(--w-md);
+  }
+  .w-xl2 {
+    width: var(--w-xl);
+  }
+  .w-2xl2 {
+    width: var(--w-2xl);
+  }
+}
+
+body {
+  font-family: "GiftCard", sans-serif;
+  font-size: var(--font-size-base);
+}
+
+.font-rochester {
+  font-family: "rochester" !important;
+}
+
+body {
+  font-family: "GiftCard", sans-serif;
+  font-size: var(--font-size-base);
+}
+
+.scroll-active {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}

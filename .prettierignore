@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+coverage
+.next
+.turbo
+out
+package-lock.json
+apps/api/schema.gql
+apps/api/prisma/migrations
+*.tsbuildinfo
+.claude/skills/*
+!.claude/skills/feature
+.agents/skills/*
+!.agents/skills/feature

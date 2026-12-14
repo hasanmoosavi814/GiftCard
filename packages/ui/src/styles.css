@@ -1,0 +1,7 @@
+/*
+ * Tailwind source registration for consumers.
+ *
+ * Tailwind v4 does not scan `node_modules`, so an app that renders
+ * `@giftcard/ui` must tell Tailwind where the package sources live.
+ * `apps/front/src/app/globals.css` does this with an `@source` directive.
+ */

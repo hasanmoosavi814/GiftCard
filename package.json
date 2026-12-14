@@ -1,0 +1,77 @@
+{
+  "name": "giftcard",
+  "description": "Digital wallet technical assessment in a Next.js and NestJS modular monolith",
+  "author": "Hasan Moosavi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hasanmoosavi814/GiftCard.git"
+  },
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.22.3 || >=24.15.0",
+    "npm": ">=10"
+  },
+  "packageManager": "npm@11.3.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:front": "turbo run dev --filter=@giftcard/front",
+    "dev:api": "turbo run dev --filter=@giftcard/api",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rimraf node_modules .turbo",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "check:repository": "node scripts/check-repository.mjs",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d postgres",
+    "db:generate": "npm run prisma:generate --workspace=@giftcard/api",
+    "db:migrate": "npm run prisma:migrate --workspace=@giftcard/api",
+    "db:deploy": "npm run prisma:deploy --workspace=@giftcard/api",
+    "db:studio": "npm run prisma:studio --workspace=@giftcard/api",
+    "docker:build": "docker compose -f compose.yaml -f compose.apps.yaml build",
+    "docker:up": "docker compose -f compose.yaml -f compose.apps.yaml up --build --wait --wait-timeout 180",
+    "docker:down": "docker compose -f compose.yaml -f compose.apps.yaml down",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "rimraf": "^6.1.3",
+    "turbo": "^2.11.8",
+    "typescript": "^6.0.3"
+  },
+  "lint-staged": {
+    "apps/front/src/**/*.{ts,tsx,js,jsx}": [
+      "npm run lint:staged --workspace=@giftcard/front --",
+      "prettier --write"
+    ],
+    "apps/api/{src,prisma}/**/*.ts": [
+      "npm run lint:staged --workspace=@giftcard/api --",
+      "prettier --write"
+    ],
+    "packages/*/src/**/*.{ts,tsx}": [
+      "prettier --write"
+    ],
+    "apps/front/src/**/*.css": [
+      "prettier --write"
+    ],
+    "*.{json,md,yaml,yml}": [
+      "prettier --write"
+    ]
+  },
+  "overrides": {
+    "@apollo/server": "^5.5.1"
+  }
+}
