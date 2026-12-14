@@ -44,6 +44,7 @@ const ar = {
       REQUIRED_FIELD: "هذا الحقل مطلوب.",
       INVALID_FORMAT: "التنسيق غير صالح.",
       INVALID_AMOUNT: "أدخل مبلغًا صالحًا.",
+      INVALID_FILTER: "مرشّح واحد أو أكثر غير صالح.",
       SELF_TRANSFER: "لا يمكنك إرسال الأموال إلى نفسك.",
       IDEMPOTENCY_KEY_REQUIRED: "يلزم إرسال ترويسة Idempotency-Key صالحة.",
       TOO_MANY_REQUESTS: "طلبات كثيرة جدًا. يُرجى المحاولة لاحقًا.",

@@ -4,8 +4,8 @@ Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
 This is not yet a completed wallet assessment. The database foundation, GET /health,
-authentication, the wallet balance, demo top-ups and transfers are in place and
-tested. History and admin routes and Swagger are pending.
+authentication, the wallet balance, demo top-ups, transfers, transaction history
+and the read-only admin API are in place and tested. Swagger is pending.
 No real payment gateway or gift-card issuance is in scope.
 
 ARCHITECTURE
@@ -125,6 +125,24 @@ After registering b@example.test the same way with another cookie jar:
     -d '{"recipientEmail":"b@example.test","amountMinor":"8000"}' \
     $API/wallet/transfers
 
+HISTORY AND ADMIN
+  GET /api/v1/wallet/transactions  USER; own top-ups and transfers:
+      { transactionId, type, direction, amountMinor, currency, status, createdAt }
+  GET /api/v1/admin/users          ADMIN; { id, email, role, status, createdAt,
+      wallet: { id, balanceMinor, currency } or null }
+  GET /api/v1/admin/transactions   ADMIN; all transactions, with sourceWalletId and
+      destinationWalletId instead of direction
+- Each answers { items, nextCursor }, newest first. Send nextCursor back as cursor
+  for the next page; null means the end.
+- Query: limit (1 to 100, default 20), cursor, from (inclusive) and to (exclusive)
+  as ISO 8601 times with an offset. Transactions also take type (TOP_UP, TRANSFER),
+  users also take status (ACTIVE, DISABLED). Invalid values are 400 INVALID_FILTER
+  and unknown parameters 400 VALIDATION_ERROR.
+- direction is INCOMING or OUTGOING. status is always COMPLETED: a transaction is
+  stored only once it has committed, so rejected requests do not appear.
+- History never says who the other party is. Administrators can only read, and every
+  admin read is stored as an audit event before its data is returned.
+
 LOCAL SETUP
 Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
 1. Run npm ci in the repository root.
@@ -165,8 +183,8 @@ Frontend health checks /en; CI checks /en and /ar.
 Only NEXT_PUBLIC_API_URL is provided as a public frontend build argument;
 default http://localhost:4000/api/v1 is for local demos. Private env/secrets,
 Git metadata, Markdown and local caches are excluded from the build context.
-Wallet and transfer routes are implemented; history, admin and Swagger remain
-pending. Startup alone is not evidence that the full assessment is complete.
+Swagger is still pending. Startup alone is not evidence that the full assessment
+is complete.
 
 CI
 .github/workflows/ci.yml runs on develop pushes, PRs to main/develop,
@@ -178,7 +196,8 @@ Docker stack with migration/health checks and both frontend locales.
 API tests cover migrations, database constraints, amount parsing, health,
 registration races and rollback, login, sessions, CSRF, roles, log redaction and
 top-ups and transfers: parallel and repeated requests, opposite directions, limits,
-rollback, deadlock retries, lock waits, lost responses and restart.
+rollback, deadlock retries, lock waits, lost responses and restart. They also cover
+history paging with equal timestamps, filters, admin access and admin audit.
 The frontend currently has no test files.
 
 CD - GHCR

@@ -45,6 +45,7 @@ const en = {
       REQUIRED_FIELD: "This field is required.",
       INVALID_FORMAT: "Invalid format.",
       INVALID_AMOUNT: "Enter a valid amount.",
+      INVALID_FILTER: "One or more filters are invalid.",
       SELF_TRANSFER: "You cannot send funds to yourself.",
       IDEMPOTENCY_KEY_REQUIRED: "A valid Idempotency-Key header is required.",
       TOO_MANY_REQUESTS: "Too many requests. Please try again later.",
