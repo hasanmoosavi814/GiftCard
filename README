@@ -17,11 +17,13 @@ Only Docker with Compose and a POSIX shell are needed (on Windows, Git Bash).
 Swagger UI: http://localhost:4000/docs   Frontend: http://localhost:3000/en
 Keep the shell open, or put both secrets into .env: every Compose command needs them.
 Stop with: docker compose -f compose.yaml -f compose.apps.yaml down
+The backend alone, without the frontend, starts with the same command ending in api:
+  docker compose -f compose.yaml -f compose.apps.yaml up --build --wait api
 
 WALKTHROUGH
 In the browser, open http://localhost:3000/en and create account A. In a private
-window create account B. Add 100 DEMO to A, then send 80 from A to B and confirm. A shows
-20.00 DEMO and B 80.00 DEMO, and both histories list the transfer.
+window create account B. Add 100 DEMO to A, then send 80 from A to B and confirm.
+A shows 20.00 DEMO and B 80.00 DEMO, and both histories list the transfer.
 
 In Swagger UI, run GET /api/v1/auth/csrf, copy csrfToken, select Authorize and paste
 it under csrfToken. Then register and try the other routes; the browser keeps the
@@ -156,8 +158,8 @@ user unless it is explicitly public.
 - Each refresh token works once. Reusing an old one revokes its session, so a
   client must not send two refresh requests at the same time.
 - Every POST, PUT, PATCH and DELETE needs an Origin header listed in CORS_ORIGINS
-  (or equal to API_DOCS_ORIGIN) and an X-CSRF-Token header equal to the csrf_token cookie. Non-browser clients
-  must send both themselves.
+  (or equal to API_DOCS_ORIGIN) and an X-CSRF-Token header equal to the csrf_token
+  cookie. Non-browser clients must send both themselves.
 - Limits per client address and minute: 10 for register and for login, 30 for
   refresh, 100 for other routes except money mutations, which allow 30.
   Private routes additionally enforce their limit per authenticated user,
@@ -168,7 +170,8 @@ user unless it is explicitly public.
 ADMINISTRATOR
 Registration always creates a USER. To create an ADMIN, set ADMIN_EMAIL and
 ADMIN_PASSWORD in the shell and run npm run admin:create, which writes to the
-database in .env. The walkthrough shows the command for the Docker stack. It never changes an existing account. An administrator has no wallet.
+database in .env. The walkthrough shows the command for the Docker stack. It never
+changes an existing account. An administrator has no wallet.
 
 WALLET AND DEMO TOP-UP
 Both routes are for signed-in users with the USER role.
@@ -266,9 +269,8 @@ Published app ports bind to loopback: API 4000, frontend 3000 by default.
 API_PORT, FRONT_PORT and POSTGRES_PORT can select other host ports.
 The project uses its own giftcard Compose volume; existing external volumes
 are neither deleted nor migrated. Never use db:reset on data you need.
-Application containers run as a non-root user. The API image includes Prisma
-CLI/build tooling to support the migration job; further image slimming can
-separate a dedicated migrator after the domain is implemented.
+Application containers run as a non-root user. The API image includes the Prisma
+CLI because the migration job uses it.
 API Docker health calls GET /health, which queries PostgreSQL: 200 {"status":"ok"}
 or 503 {"status":"unavailable"}, never connection details.
 Frontend health checks /en; CI checks /en and /ar.
@@ -281,8 +283,10 @@ CI
 manual dispatch, and as reusable verification for main releases.
 It checks publication policy, installs the lockfile with pinned npm, generates
 Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/tests
-and builds, and checks that the generated API client is current. It then builds both images and starts a fresh isolated
-Docker stack with migration/health checks and both frontend locales.
+and builds, and checks that the generated API client is current. It then builds
+both images and starts a fresh isolated Docker stack: first the backend alone, with
+the README walkthrough and a check of the API's database role, then the frontend
+and both of its locales.
 API tests cover migrations, database constraints, amount parsing, health,
 registration races and rollback, login, sessions, CSRF, roles, log redaction and
 top-ups and transfers: parallel and repeated requests, opposite directions, limits,
@@ -365,6 +369,6 @@ REPOSITORY POLICY
 All .md files, private env, generated build outputs, credentials and local agent
 tooling stay ignored. This extensionless README carries delivery instructions.
 npm run check:repository rejects forbidden tracked paths and former-project
-identity before CI proceeds. Source starts with independent history: main is
-the initial empty baseline; development changes go to develop and a PR to main.
+identity before CI proceeds. Source starts with independent history: development
+changes go to develop, and main receives them only through a reviewed PR.
 The repository owner reviews/merges that PR; automation does not merge it.

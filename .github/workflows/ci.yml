@@ -119,12 +119,10 @@ jobs:
           build-args: NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
           cache-from: type=gha,scope=front
           cache-to: type=gha,mode=max,scope=front
-      - name: Start fresh stack and wait for health checks
-        run: docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml up --no-build --wait --wait-timeout 180
-      - name: Check both frontend locales
-        run: |
-          curl --fail --silent --show-error http://localhost:3000/en > /dev/null
-          curl --fail --silent --show-error http://localhost:3000/ar > /dev/null
+      - name: Start the backend alone and wait for health checks
+        run: docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml up --no-build --wait --wait-timeout 180 api
+      - name: Check that the backend runs without the frontend
+        run: test -z "$(docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml ps --quiet front)"
       - name: Run the README walkthrough
         run: |
           sed -n '/^WALKTHROUGH$/,/^ARCHITECTURE$/p' README | grep '^  ' | cut -c3- > walkthrough.sh
@@ -138,6 +136,12 @@ jobs:
         run: |
           test "$(docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml exec -T postgres psql -U giftcard -d giftcard -tAc "SELECT DISTINCT usename FROM pg_stat_activity WHERE client_addr IS NOT NULL AND datname = 'giftcard'")" = giftcard_app
           ! docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml exec -T api printenv DATABASE_URL_UNPOOLED
+      - name: Start the frontend and wait for health checks
+        run: docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml up --no-build --wait --wait-timeout 180 front
+      - name: Check both frontend locales
+        run: |
+          curl --fail --silent --show-error http://localhost:3000/en > /dev/null
+          curl --fail --silent --show-error http://localhost:3000/ar > /dev/null
       - name: Show safe container state
         if: failure()
         run: docker compose --env-file .env.example -f compose.yaml -f compose.apps.yaml ps --all
