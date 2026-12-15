@@ -1,4 +1,5 @@
-import type { ErrorCode } from "@gql/error-config";
+import type { ValidationMessage } from "@giftcard/validation";
+import type { ErrorCode } from "@giftcard/types";
 
 const en = {
   metadata: {
@@ -6,9 +7,60 @@ const en = {
     description: "Digital wallet technical assessment.",
   },
   home: {
-    title: "Welcome to GiftCard",
-    description: "The digital wallet application is being prepared.",
+    title: "A wallet for DEMO funds",
+    description:
+      "Create an account, add fictional funds and send them to another user. It shows how a wallet behaves without any real money.",
+    register: "Create account",
+    login: "Sign in",
   },
+  header: {
+    skip: "Skip to content",
+    demoNotice:
+      "This is a demo. DEMO funds are fictional and no real payment takes place.",
+  },
+  auth: {
+    email: "Email",
+    password: "Password",
+    passwordHint: "At least 8 characters, including a number.",
+    showPassword: "Show password",
+    show: "Show",
+    hide: "Hide",
+    login: {
+      title: "Sign in",
+      required: "Please sign in to continue.",
+      submit: "Sign in",
+      pending: "Signing in…",
+      otherQuestion: "No account yet?",
+      otherAction: "Create account",
+    },
+    register: {
+      title: "Create account",
+      description: "You get an empty DEMO wallet.",
+      submit: "Create account",
+      pending: "Creating account…",
+      otherQuestion: "Already have an account?",
+      otherAction: "Sign in",
+    },
+  },
+  session: {
+    checking: "Checking your session…",
+    retry: "Try again",
+    logout: "Sign out",
+  },
+  wallet: {
+    title: "Your wallet",
+    signedInAs: "You are signed in as <account></account>.",
+    pending:
+      "Balance, top-ups and transfers are not available on this page yet.",
+  },
+  validation: {
+    emailRequired: "Enter your email.",
+    emailInvalid: "Enter a valid email, such as name@example.com.",
+    passwordRequired: "Enter your password.",
+    passwordTooShort: "Use at least 8 characters.",
+    passwordTooLong: "Use at most 128 characters.",
+    passwordNeedsDigit: "Add at least one number.",
+  } satisfies Record<ValidationMessage, string>,
   localeSwitcher: {
     label: "Language",
   },

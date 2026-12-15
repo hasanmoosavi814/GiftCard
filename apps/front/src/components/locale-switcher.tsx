@@ -12,7 +12,7 @@ export const LocaleSwitcher = () => {
 
   return (
     <nav aria-label={t("label")}>
-      <ul className="flex gap-3">
+      <ul className="flex gap-1">
         {routing.locales.map((locale) => (
           <li key={locale}>
             <Link
@@ -21,7 +21,7 @@ export const LocaleSwitcher = () => {
               locale={locale}
               hrefLang={locale}
               aria-current={locale === activeLocale ? "true" : undefined}
-              className="rounded-sm px-2 py-1 underline-offset-4 hover:underline aria-[current=true]:font-semibold"
+              className="inline-flex min-h-11 items-center rounded-sm px-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=true]:font-bold aria-[current=true]:underline"
             >
               {getLanguageName(locale)}
             </Link>

@@ -5,7 +5,9 @@ Repository: https://github.com/hasanmoosavi814/GiftCard
 STATUS
 The backend is complete for the assessment: registration and login, wallet, demo
 top-up, transfers, history, a read-only admin API, Swagger, structured logs and
-tests. The frontend is only a bilingual start page and is not connected to the API.
+tests. The frontend, in English and Arabic, can create an account, sign in and out
+and show a protected wallet page. Balance, top-up, transfer and history screens are
+not built yet.
 No real payment gateway or gift-card issuance is in scope.
 
 QUICK START WITH DOCKER
@@ -65,6 +67,11 @@ ARCHITECTURE
   Modules: auth, wallet, transactions, admin and health; they call each other in
   process.
 - apps/front: Next.js standalone output; English /en and Arabic /ar with RTL.
+  RTK Query calls the API with the HttpOnly cookies; the browser never stores a token.
+  Changing requests send the CSRF token and fetch a new one once if it was rejected.
+  When the access cookie expires, one refresh runs for all open tabs (Web Locks), and
+  sign-in and sign-out reach the other tabs through BroadcastChannel. The redirect of
+  signed-out visitors is only for convenience: the API checks every request.
 - packages/*: shared types/config/validation/UI and TypeScript/ESLint tooling.
 - packages/api-client: types generated from the API, for the frontend. Run
   npm run codegen after changing a route or DTO; it needs no database. CI fails when
@@ -274,7 +281,10 @@ rollback, deadlock retries, lock waits, lost responses and restart. They also co
 history paging with equal timestamps, filters, admin access and admin audit, real
 responses against the OpenAPI schemas, captured logs for leaked secrets, the limits of
 the API's database role, and a random parallel load that is reconciled afterwards.
-The frontend currently has no test files.
+Frontend tests (apps/front/test, Vitest and Testing Library, no database) cover the
+CSRF retry, one refresh for parallel requests and for two tabs, refresh-token reuse,
+expired sessions, form validation in English and Arabic, error messages and double
+submits.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
@@ -308,6 +318,7 @@ Tests are in apps/api/test and run against real PostgreSQL.
   API documentation               docs.spec.ts
   Docker                          CI job "Docker build and startup"
   Database role and integrity     database-privileges.spec.ts
+  Frontend sign-up and sessions   apps/front/test/auth-ui.spec.tsx, session-query.spec.ts
 
 DECISIONS AND LIMITATIONS
 - Correctness rests on PostgreSQL: row locks, conditional updates, CHECK and UNIQUE
@@ -320,6 +331,9 @@ DECISIONS AND LIMITATIONS
   the route is limited to 30 requests per minute.
 - There is no password reset, email verification, session list or currency other than
   DEMO, and no route to disable a user.
+- Without Web Locks (very old browsers), two tabs can refresh at the same moment; the
+  API then treats the second refresh as reuse and ends the session, so the user signs
+  in again.
 - The API image contains build tooling because it also runs the migrations.
 - The limited database role can insert users, including administrators, because
   npm run admin:create uses it. No API route can do that.
