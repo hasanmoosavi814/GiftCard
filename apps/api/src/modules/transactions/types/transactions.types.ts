@@ -14,9 +14,9 @@ export type MoneyResult = MoneyOutcome & { isReplay: boolean };
 
 export type MoneyRequest = {
   actorId: string;
-  operation: MoneyOperation;
-  idempotencyKey: string;
   requestId: string;
+  idempotencyKey: string;
+  operation: MoneyOperation;
   payload: Record<string, string>;
 };
 
@@ -26,9 +26,9 @@ export type MoneyWork = (
 
 export type TopUpCommand = {
   actorId: string;
-  idempotencyKey: string;
   requestId: string;
   amountMinor: string;
+  idempotencyKey: string;
 };
 
 export type TransferCommand = TopUpCommand & {
@@ -53,12 +53,12 @@ export type LedgerLeg = {
 };
 
 export type Posting = {
+  amount: bigint;
+  occurredAt: Date;
+  currency: Currency;
   type: MoneyOperation;
   sourceWalletId?: string;
   destinationWalletId: string;
-  amount: bigint;
-  currency: Currency;
-  occurredAt: Date;
   legs: [LedgerLeg, LedgerLeg];
 };
 

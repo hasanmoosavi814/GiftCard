@@ -638,50 +638,93 @@
         ]
       }
     },
-    "/health": {
+    "/api/v1/admin/users": {
       "get": {
-        "operationId": "HealthController_check",
-        "parameters": [],
+        "description": "Every read is stored as an audit event.",
+        "operationId": "AdminController_listUsers",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/UserStatus"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "ok",
+            "description": "List users with their wallet balance, newest first",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HealthDto"
+                  "$ref": "#/components/schemas/DirectoryPageDto"
                 }
               }
             }
           },
-          "503": {
-            "description": "unavailable",
+          "400": {
+            "description": "INVALID_FILTER, VALIDATION_ERROR",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HealthDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [],
-        "summary": "Check that PostgreSQL answers",
-        "tags": [
-          "Health"
-        ]
-      }
-    },
-    "/api/v1/wallet": {
-      "get": {
-        "operationId": "WalletController_findOwn",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Read the own wallet balance",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WalletDto"
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_FILTER": {
+                    "value": {
+                      "code": "INVALID_FILTER",
+                      "message": "One or more filters are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
                 }
               }
             }
@@ -717,25 +760,6 @@
                     "value": {
                       "code": "FORBIDDEN",
                       "message": "You do not have permission to perform this action.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "NOT_FOUND",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "NOT_FOUND": {
-                    "value": {
-                      "code": "NOT_FOUND",
-                      "message": "The requested resource was not found.",
                       "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
                     }
                   }
@@ -787,9 +811,188 @@
             "accessCookie": []
           }
         ],
-        "summary": "Read the own wallet balance",
+        "summary": "List users with their wallet balance, newest first",
         "tags": [
-          "Wallet"
+          "Administration (read-only)"
+        ]
+      }
+    },
+    "/api/v1/admin/transactions": {
+      "get": {
+        "description": "Every read is stored as an audit event.",
+        "operationId": "AdminController_listTransactions",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Created at or after this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Created before this time.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/MoneyOperation"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List all transactions, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_FILTER, VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INVALID_FILTER": {
+                    "value": {
+                      "code": "INVALID_FILTER",
+                      "message": "One or more filters are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  },
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "One or more fields are invalid.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Please sign in to continue.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Too many requests. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_SERVER_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "code": "INTERNAL_SERVER_ERROR",
+                      "message": "Something went wrong. Please try again later.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "summary": "List all transactions, newest first",
+        "tags": [
+          "Administration (read-only)"
         ]
       }
     },
@@ -1516,272 +1719,50 @@
         ]
       }
     },
-    "/api/v1/admin/users": {
+    "/health": {
       "get": {
-        "description": "Every read is stored as an audit event.",
-        "operationId": "AdminController_listUsers",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "nextCursor of the previous page.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "Created at or after this time.",
-            "schema": {
-              "format": "date-time",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "Created before this time.",
-            "schema": {
-              "format": "date-time",
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/UserStatus"
-            }
-          }
-        ],
+        "operationId": "HealthController_check",
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "List users with their wallet balance, newest first",
+            "description": "ok",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DirectoryPageDto"
+                  "$ref": "#/components/schemas/HealthDto"
                 }
               }
             }
           },
-          "400": {
-            "description": "INVALID_FILTER, VALIDATION_ERROR",
+          "503": {
+            "description": "unavailable",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "INVALID_FILTER": {
-                    "value": {
-                      "code": "INVALID_FILTER",
-                      "message": "One or more filters are invalid.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  },
-                  "VALIDATION_ERROR": {
-                    "value": {
-                      "code": "VALIDATION_ERROR",
-                      "message": "One or more fields are invalid.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "UNAUTHENTICATED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "UNAUTHENTICATED": {
-                    "value": {
-                      "code": "UNAUTHENTICATED",
-                      "message": "Please sign in to continue.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "FORBIDDEN",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "FORBIDDEN": {
-                    "value": {
-                      "code": "FORBIDDEN",
-                      "message": "You do not have permission to perform this action.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "RATE_LIMITED",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "RATE_LIMITED": {
-                    "value": {
-                      "code": "RATE_LIMITED",
-                      "message": "Too many requests. Please try again later.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "INTERNAL_SERVER_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "INTERNAL_SERVER_ERROR": {
-                    "value": {
-                      "code": "INTERNAL_SERVER_ERROR",
-                      "message": "Something went wrong. Please try again later.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
+                  "$ref": "#/components/schemas/HealthDto"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "accessCookie": []
-          }
-        ],
-        "summary": "List users with their wallet balance, newest first",
+        "security": [],
+        "summary": "Check that PostgreSQL answers",
         "tags": [
-          "Administration (read-only)"
+          "Health"
         ]
       }
     },
-    "/api/v1/admin/transactions": {
+    "/api/v1/wallet": {
       "get": {
-        "description": "Every read is stored as an audit event.",
-        "operationId": "AdminController_listTransactions",
-        "parameters": [
-          {
-            "name": "cursor",
-            "required": false,
-            "in": "query",
-            "description": "nextCursor of the previous page.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "from",
-            "required": false,
-            "in": "query",
-            "description": "Created at or after this time.",
-            "schema": {
-              "format": "date-time",
-              "type": "string"
-            }
-          },
-          {
-            "name": "to",
-            "required": false,
-            "in": "query",
-            "description": "Created before this time.",
-            "schema": {
-              "format": "date-time",
-              "type": "string"
-            }
-          },
-          {
-            "name": "type",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/MoneyOperation"
-            }
-          }
-        ],
+        "operationId": "WalletController_findOwn",
+        "parameters": [],
         "responses": {
           "200": {
-            "description": "List all transactions, newest first",
+            "description": "Read the own wallet balance",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LedgerPageDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "INVALID_FILTER, VALIDATION_ERROR",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponseDto"
-                },
-                "examples": {
-                  "INVALID_FILTER": {
-                    "value": {
-                      "code": "INVALID_FILTER",
-                      "message": "One or more filters are invalid.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  },
-                  "VALIDATION_ERROR": {
-                    "value": {
-                      "code": "VALIDATION_ERROR",
-                      "message": "One or more fields are invalid.",
-                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-                    }
-                  }
+                  "$ref": "#/components/schemas/WalletDto"
                 }
               }
             }
@@ -1817,6 +1798,25 @@
                     "value": {
                       "code": "FORBIDDEN",
                       "message": "You do not have permission to perform this action.",
+                      "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "The requested resource was not found.",
                       "requestId": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
                     }
                   }
@@ -1868,9 +1868,9 @@
             "accessCookie": []
           }
         ],
-        "summary": "List all transactions, newest first",
+        "summary": "Read the own wallet balance",
         "tags": [
-          "Administration (read-only)"
+          "Wallet"
         ]
       }
     }
@@ -2066,233 +2066,17 @@
           "password"
         ]
       },
-      "HealthStatus": {
+      "UserStatus": {
         "type": "string",
         "enum": [
-          "ok",
-          "unavailable"
-        ]
-      },
-      "HealthDto": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HealthStatus"
-              }
-            ]
-          }
-        },
-        "required": [
-          "status"
+          "ACTIVE",
+          "DISABLED"
         ]
       },
       "Currency": {
         "type": "string",
         "enum": [
           "DEMO"
-        ]
-      },
-      "WalletDto": {
-        "type": "object",
-        "properties": {
-          "balanceMinor": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,12})$",
-            "example": "10000",
-            "description": "Balance in minor units."
-          },
-          "currency": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Currency"
-              }
-            ]
-          }
-        },
-        "required": [
-          "balanceMinor",
-          "currency"
-        ]
-      },
-      "MoneyOperation": {
-        "type": "string",
-        "enum": [
-          "TOP_UP",
-          "TRANSFER"
-        ]
-      },
-      "TransactionStatus": {
-        "type": "string",
-        "enum": [
-          "COMPLETED"
-        ]
-      },
-      "TransactionDirection": {
-        "type": "string",
-        "enum": [
-          "INCOMING",
-          "OUTGOING"
-        ],
-        "description": "Seen from the signed-in user's wallet."
-      },
-      "HistoryItemDto": {
-        "type": "object",
-        "properties": {
-          "transactionId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-          },
-          "amountMinor": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,12})$",
-            "example": "10000",
-            "description": "Moved amount in minor units."
-          },
-          "currency": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Currency"
-              }
-            ]
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TransactionStatus"
-              }
-            ]
-          },
-          "type": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MoneyOperation"
-              }
-            ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-14T10:00:00.000Z"
-          },
-          "direction": {
-            "description": "Seen from the signed-in user's wallet.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TransactionDirection"
-              }
-            ]
-          }
-        },
-        "required": [
-          "transactionId",
-          "amountMinor",
-          "currency",
-          "status",
-          "type",
-          "createdAt",
-          "direction"
-        ]
-      },
-      "HistoryPageDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HistoryItemDto"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "description": "Send it back as cursor for the next page. null is the end."
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
-      "TopUpDto": {
-        "type": "object",
-        "properties": {
-          "amountMinor": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,12}$",
-            "example": "10000",
-            "description": "Minor units, 1 to 100000 (1000 DEMO) per request."
-          }
-        },
-        "required": [
-          "amountMinor"
-        ]
-      },
-      "MoneyReceiptDto": {
-        "type": "object",
-        "properties": {
-          "transactionId": {
-            "type": "string",
-            "format": "uuid",
-            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
-          },
-          "amountMinor": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,12})$",
-            "example": "10000",
-            "description": "Moved amount in minor units."
-          },
-          "currency": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Currency"
-              }
-            ]
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TransactionStatus"
-              }
-            ]
-          }
-        },
-        "required": [
-          "transactionId",
-          "amountMinor",
-          "currency",
-          "status"
-        ]
-      },
-      "TransferDto": {
-        "type": "object",
-        "properties": {
-          "recipientEmail": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254,
-            "example": "a@example.test",
-            "description": "Email of another active user."
-          },
-          "amountMinor": {
-            "type": "string",
-            "pattern": "^[1-9][0-9]{0,12}$",
-            "example": "10000",
-            "description": "Minor units, at least 1."
-          }
-        },
-        "required": [
-          "recipientEmail",
-          "amountMinor"
-        ]
-      },
-      "UserStatus": {
-        "type": "string",
-        "enum": [
-          "ACTIVE",
-          "DISABLED"
         ]
       },
       "DirectoryWalletDto": {
@@ -2396,6 +2180,19 @@
           "nextCursor"
         ]
       },
+      "MoneyOperation": {
+        "type": "string",
+        "enum": [
+          "TOP_UP",
+          "TRANSFER"
+        ]
+      },
+      "TransactionStatus": {
+        "type": "string",
+        "enum": [
+          "COMPLETED"
+        ]
+      },
       "LedgerTransactionDto": {
         "type": "object",
         "properties": {
@@ -2404,18 +2201,18 @@
             "format": "uuid",
             "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
           },
-          "amountMinor": {
-            "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,12})$",
-            "example": "10000",
-            "description": "Moved amount in minor units."
-          },
           "currency": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/Currency"
               }
             ]
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
           },
           "status": {
             "allOf": [
@@ -2424,17 +2221,17 @@
               }
             ]
           },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-14T10:00:00.000Z"
+          },
           "type": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/MoneyOperation"
               }
             ]
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-12-14T10:00:00.000Z"
           },
           "sourceWalletId": {
             "type": "string",
@@ -2450,11 +2247,11 @@
         },
         "required": [
           "transactionId",
-          "amountMinor",
           "currency",
+          "amountMinor",
           "status",
-          "type",
           "createdAt",
+          "type",
           "sourceWalletId",
           "destinationWalletId"
         ]
@@ -2462,10 +2259,97 @@
       "LedgerPageDto": {
         "type": "object",
         "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Send it back as cursor for the next page. null is the end."
+          },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LedgerTransactionDto"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "items"
+        ]
+      },
+      "TransactionDirection": {
+        "type": "string",
+        "enum": [
+          "INCOMING",
+          "OUTGOING"
+        ],
+        "description": "Seen from the signed-in user's wallet."
+      },
+      "HistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-14T10:00:00.000Z"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyOperation"
+              }
+            ]
+          },
+          "direction": {
+            "description": "Seen from the signed-in user's wallet.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionDirection"
+              }
+            ]
+          }
+        },
+        "required": [
+          "transactionId",
+          "currency",
+          "amountMinor",
+          "status",
+          "createdAt",
+          "type",
+          "direction"
+        ]
+      },
+      "HistoryPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItemDto"
             }
           },
           "nextCursor": {
@@ -2477,6 +2361,122 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "TopUpDto": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,12}$",
+            "example": "10000",
+            "description": "Minor units, 1 to 100000 (1000 DEMO) per request."
+          }
+        },
+        "required": [
+          "amountMinor"
+        ]
+      },
+      "MoneyReceiptDto": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "format": "uuid",
+            "example": "0d6f0f5e-3c43-4b0e-8d4f-6f1f5f0f7a10"
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Moved amount in minor units."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransactionStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "transactionId",
+          "currency",
+          "amountMinor",
+          "status"
+        ]
+      },
+      "TransferDto": {
+        "type": "object",
+        "properties": {
+          "recipientEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "a@example.test",
+            "description": "Email of another active user."
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,12}$",
+            "example": "10000",
+            "description": "Minor units, at least 1."
+          }
+        },
+        "required": [
+          "recipientEmail",
+          "amountMinor"
+        ]
+      },
+      "HealthStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "unavailable"
+        ]
+      },
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HealthStatus"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "WalletDto": {
+        "type": "object",
+        "properties": {
+          "balanceMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,12})$",
+            "example": "10000",
+            "description": "Balance in minor units."
+          },
+          "currency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Currency"
+              }
+            ]
+          }
+        },
+        "required": [
+          "balanceMinor",
+          "currency"
         ]
       }
     }

@@ -7,11 +7,11 @@ export type Env = z.infer<typeof envSchema>;
 export type AppConfig = {
   port: number;
   nodeEnv: NodeEnv;
+  docsOrigin: string;
   trustProxy: string;
   isProduction: boolean;
-  secureCookies: boolean;
   corsOrigins: string[];
-  docsOrigin: string;
+  secureCookies: boolean;
   demoTopUpEnabled: boolean;
 };
 

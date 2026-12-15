@@ -1,5 +1,5 @@
-import { presentLedgerTransaction } from "@transactions/helpers/history.helper";
 import { TRANSACTION_RECORD_SELECT } from "@transactions/utils/history.constants";
+import { presentLedgerTransaction } from "@transactions/helpers/history.helper";
 import { presentOwnTransaction } from "@transactions/helpers/history.helper";
 import { selectTransactions } from "@transactions/helpers/history.helper";
 import { compareNewestFirst } from "@common/helpers/pagination.helper";

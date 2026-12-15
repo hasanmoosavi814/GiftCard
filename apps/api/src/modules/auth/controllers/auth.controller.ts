@@ -1,28 +1,21 @@
-import {
-  CSRF_DOCS,
-  REGISTER_DOCS,
-  LOGIN_DOCS,
-  REFRESH_DOCS,
-  LOGOUT_DOCS,
-  ME_DOCS,
-} from "@auth/utils/auth-docs.constants";
-import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
-import { ApiTags } from "@nestjs/swagger";
-import { DocsTag } from "@docs/enums/docs-tag.enum";
-import { CREDENTIAL_RATE_LIMIT } from "@auth/utils/auth.constants";
 import { Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { Body, Controller, Req, Res } from "@nestjs/common";
-import { REFRESH_RATE_LIMIT } from "@auth/utils/auth.constants";
+import { LOGIN_DOCS, REFRESH_DOCS } from "@auth/utils/auth-docs.constants";
+import { CSRF_DOCS, REGISTER_DOCS } from "@auth/utils/auth-docs.constants";
+import { CREDENTIAL_RATE_LIMIT } from "@auth/utils/auth.constants";
+import { LOGOUT_DOCS, ME_DOCS } from "@auth/utils/auth-docs.constants";
 import { clearSessionCookies } from "@auth/helpers/auth-cookies.helper";
+import { REFRESH_RATE_LIMIT } from "@auth/utils/auth.constants";
 import { setSessionCookies } from "@auth/helpers/auth-cookies.helper";
 import { RotationOutcome } from "@auth/enums/rotation-outcome.enum";
 import { createCsrfToken } from "@auth/helpers/token.helper";
-import { SessionService } from "@auth/session.service";
+import { SessionService } from "@auth/services/session.service";
 import { setCsrfCookie } from "@auth/helpers/auth-cookies.helper";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "@auth/auth.service";
 import { RegisterDto } from "@auth/dto/register.dto";
 import { CurrentUser } from "@auth/decorators/current-user.decorator";
+import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
+import { AuthService } from "@auth/services/auth.service";
 import { readCookie } from "@auth/helpers/auth-cookies.helper";
 import { AuthCookie } from "@auth/enums/auth-cookie.enum";
 import { ErrorCode } from "@common/enums/error-code.enum";
@@ -31,6 +24,8 @@ import { AuthRoute } from "@auth/enums/auth-route.enum";
 import { AppError } from "@common/errors/app.error";
 import { LoginDto } from "@auth/dto/login.dto";
 import { Throttle } from "@nestjs/throttler";
+import { ApiTags } from "@nestjs/swagger";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { Public } from "@auth/decorators/public.decorator";
 
 import type { CsrfTokenResponse } from "@auth/types/auth.types";

@@ -1,12 +1,12 @@
 import { ApiOkResponse, ApiServiceUnavailableResponse } from "@nestjs/swagger";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
-import { HealthDto } from "@health/dto/health-response.dto";
-import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { Controller, Get, HttpStatus, Res } from "@nestjs/common";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { PrismaService } from "@database/prisma.service";
 import { HealthStatus } from "@health/enums/health-status.enum";
 import { SkipThrottle } from "@nestjs/throttler";
 import { HealthRoute } from "@health/enums/health-route.enum";
+import { HealthDto } from "@health/dto/health-response.dto";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { Public } from "@auth";
 
 import type { HealthResponse } from "@health/types/health.types";

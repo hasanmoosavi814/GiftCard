@@ -1,5 +1,5 @@
-import { Injectable } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
+import { Injectable } from "@nestjs/common";
 
 import type { AuthenticatedRequest } from "@auth/types/auth.types";
 import type { ExecutionContext } from "@nestjs/common";

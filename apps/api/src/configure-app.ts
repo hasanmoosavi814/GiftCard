@@ -1,15 +1,15 @@
 import { CORS_PREFLIGHT_MAX_AGE_SECONDS } from "@common/utils/http.constants";
 import { CORS_ALLOWED_HEADERS } from "@common/utils/http.constants";
 import { CORS_EXPOSED_HEADERS } from "@common/utils/http.constants";
+import { createRequestLogger } from "@common/middleware/log-request.middleware";
 import { JSON_BODY_LIMIT } from "@common/utils/http.constants";
 import { assignRequestId } from "@common/middleware/request-id.middleware";
-import { createRequestLogger } from "@common/middleware/log-request.middleware";
-import { serveDocs } from "@docs/helpers/openapi.helper";
 import { preventCaching } from "@common/middleware/prevent-caching.middleware";
 import { ConfigService } from "@nestjs/config";
 import { CORS_METHODS } from "@common/utils/http.constants";
 import { HealthRoute } from "@health";
 import { API_PREFIX } from "@common/utils/http.constants";
+import { serveDocs } from "@docs/helpers/openapi.helper";
 import { ConfigKey } from "@config/enums/config-key.enum";
 
 import type { NestExpressApplication } from "@nestjs/platform-express";

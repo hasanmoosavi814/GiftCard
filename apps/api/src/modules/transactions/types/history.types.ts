@@ -10,12 +10,12 @@ export type TransactionRecord = Prisma.FinancialTransactionGetPayload<{
 }>;
 
 export type TransactionSummary = {
-  transactionId: string;
-  type: MoneyOperation;
-  amountMinor: string;
-  currency: Currency;
-  status: TransactionStatus;
   createdAt: string;
+  currency: Currency;
+  amountMinor: string;
+  type: MoneyOperation;
+  transactionId: string;
+  status: TransactionStatus;
 };
 
 export type HistoryItem = TransactionSummary & {
@@ -23,6 +23,6 @@ export type HistoryItem = TransactionSummary & {
 };
 
 export type LedgerTransaction = TransactionSummary & {
-  sourceWalletId: string | null;
   destinationWalletId: string;
+  sourceWalletId: string | null;
 };

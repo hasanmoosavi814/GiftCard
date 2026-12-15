@@ -55,84 +55,9 @@ export type LoginDto = {
     password: string;
 };
 
-export type HealthStatus = 'ok' | 'unavailable';
-
-export type HealthDto = {
-    status: HealthStatus;
-};
+export type UserStatus = 'ACTIVE' | 'DISABLED';
 
 export type Currency = 'DEMO';
-
-export type WalletDto = {
-    /**
-     * Balance in minor units.
-     */
-    balanceMinor: string;
-    currency: Currency;
-};
-
-export type MoneyOperation = 'TOP_UP' | 'TRANSFER';
-
-export type TransactionStatus = 'COMPLETED';
-
-/**
- * Seen from the signed-in user's wallet.
- */
-export type TransactionDirection = 'INCOMING' | 'OUTGOING';
-
-export type HistoryItemDto = {
-    transactionId: string;
-    /**
-     * Moved amount in minor units.
-     */
-    amountMinor: string;
-    currency: Currency;
-    status: TransactionStatus;
-    type: MoneyOperation;
-    createdAt: string;
-    /**
-     * Seen from the signed-in user's wallet.
-     */
-    direction: TransactionDirection;
-};
-
-export type HistoryPageDto = {
-    items: Array<HistoryItemDto>;
-    /**
-     * Send it back as cursor for the next page. null is the end.
-     */
-    nextCursor: string | null;
-};
-
-export type TopUpDto = {
-    /**
-     * Minor units, 1 to 100000 (1000 DEMO) per request.
-     */
-    amountMinor: string;
-};
-
-export type MoneyReceiptDto = {
-    transactionId: string;
-    /**
-     * Moved amount in minor units.
-     */
-    amountMinor: string;
-    currency: Currency;
-    status: TransactionStatus;
-};
-
-export type TransferDto = {
-    /**
-     * Email of another active user.
-     */
-    recipientEmail: string;
-    /**
-     * Minor units, at least 1.
-     */
-    amountMinor: string;
-};
-
-export type UserStatus = 'ACTIVE' | 'DISABLED';
 
 export type DirectoryWalletDto = {
     id: string;
@@ -163,16 +88,20 @@ export type DirectoryPageDto = {
     nextCursor: string | null;
 };
 
+export type MoneyOperation = 'TOP_UP' | 'TRANSFER';
+
+export type TransactionStatus = 'COMPLETED';
+
 export type LedgerTransactionDto = {
     transactionId: string;
+    currency: Currency;
     /**
      * Moved amount in minor units.
      */
     amountMinor: string;
-    currency: Currency;
     status: TransactionStatus;
-    type: MoneyOperation;
     createdAt: string;
+    type: MoneyOperation;
     /**
      * null for a top-up.
      */
@@ -181,11 +110,82 @@ export type LedgerTransactionDto = {
 };
 
 export type LedgerPageDto = {
-    items: Array<LedgerTransactionDto>;
     /**
      * Send it back as cursor for the next page. null is the end.
      */
     nextCursor: string | null;
+    items: Array<LedgerTransactionDto>;
+};
+
+/**
+ * Seen from the signed-in user's wallet.
+ */
+export type TransactionDirection = 'INCOMING' | 'OUTGOING';
+
+export type HistoryItemDto = {
+    transactionId: string;
+    currency: Currency;
+    /**
+     * Moved amount in minor units.
+     */
+    amountMinor: string;
+    status: TransactionStatus;
+    createdAt: string;
+    type: MoneyOperation;
+    /**
+     * Seen from the signed-in user's wallet.
+     */
+    direction: TransactionDirection;
+};
+
+export type HistoryPageDto = {
+    items: Array<HistoryItemDto>;
+    /**
+     * Send it back as cursor for the next page. null is the end.
+     */
+    nextCursor: string | null;
+};
+
+export type TopUpDto = {
+    /**
+     * Minor units, 1 to 100000 (1000 DEMO) per request.
+     */
+    amountMinor: string;
+};
+
+export type MoneyReceiptDto = {
+    transactionId: string;
+    currency: Currency;
+    /**
+     * Moved amount in minor units.
+     */
+    amountMinor: string;
+    status: TransactionStatus;
+};
+
+export type TransferDto = {
+    /**
+     * Email of another active user.
+     */
+    recipientEmail: string;
+    /**
+     * Minor units, at least 1.
+     */
+    amountMinor: string;
+};
+
+export type HealthStatus = 'ok' | 'unavailable';
+
+export type HealthDto = {
+    status: HealthStatus;
+};
+
+export type WalletDto = {
+    /**
+     * Balance in minor units.
+     */
+    balanceMinor: string;
+    currency: Currency;
 };
 
 export type AuthControllerIssueCsrfTokenData = {
@@ -402,39 +402,33 @@ export type AuthControllerMeResponses = {
 
 export type AuthControllerMeResponse = AuthControllerMeResponses[keyof AuthControllerMeResponses];
 
-export type HealthControllerCheckData = {
+export type AdminControllerListUsersData = {
     body?: never;
     path?: never;
-    query?: never;
-    url: '/health';
+    query?: {
+        /**
+         * nextCursor of the previous page.
+         */
+        cursor?: string;
+        limit?: number;
+        /**
+         * Created at or after this time.
+         */
+        from?: string;
+        /**
+         * Created before this time.
+         */
+        to?: string;
+        status?: UserStatus;
+    };
+    url: '/api/v1/admin/users';
 };
 
-export type HealthControllerCheckErrors = {
+export type AdminControllerListUsersErrors = {
     /**
-     * unavailable
+     * INVALID_FILTER, VALIDATION_ERROR
      */
-    503: HealthDto;
-};
-
-export type HealthControllerCheckError = HealthControllerCheckErrors[keyof HealthControllerCheckErrors];
-
-export type HealthControllerCheckResponses = {
-    /**
-     * ok
-     */
-    200: HealthDto;
-};
-
-export type HealthControllerCheckResponse = HealthControllerCheckResponses[keyof HealthControllerCheckResponses];
-
-export type WalletControllerFindOwnData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/wallet';
-};
-
-export type WalletControllerFindOwnErrors = {
+    400: ErrorResponseDto;
     /**
      * UNAUTHENTICATED
      */
@@ -443,10 +437,6 @@ export type WalletControllerFindOwnErrors = {
      * FORBIDDEN
      */
     403: ErrorResponseDto;
-    /**
-     * NOT_FOUND
-     */
-    404: ErrorResponseDto;
     /**
      * RATE_LIMITED
      */
@@ -457,16 +447,72 @@ export type WalletControllerFindOwnErrors = {
     500: ErrorResponseDto;
 };
 
-export type WalletControllerFindOwnError = WalletControllerFindOwnErrors[keyof WalletControllerFindOwnErrors];
+export type AdminControllerListUsersError = AdminControllerListUsersErrors[keyof AdminControllerListUsersErrors];
 
-export type WalletControllerFindOwnResponses = {
+export type AdminControllerListUsersResponses = {
     /**
-     * Read the own wallet balance
+     * List users with their wallet balance, newest first
      */
-    200: WalletDto;
+    200: DirectoryPageDto;
 };
 
-export type WalletControllerFindOwnResponse = WalletControllerFindOwnResponses[keyof WalletControllerFindOwnResponses];
+export type AdminControllerListUsersResponse = AdminControllerListUsersResponses[keyof AdminControllerListUsersResponses];
+
+export type AdminControllerListTransactionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * nextCursor of the previous page.
+         */
+        cursor?: string;
+        limit?: number;
+        /**
+         * Created at or after this time.
+         */
+        from?: string;
+        /**
+         * Created before this time.
+         */
+        to?: string;
+        type?: MoneyOperation;
+    };
+    url: '/api/v1/admin/transactions';
+};
+
+export type AdminControllerListTransactionsErrors = {
+    /**
+     * INVALID_FILTER, VALIDATION_ERROR
+     */
+    400: ErrorResponseDto;
+    /**
+     * UNAUTHENTICATED
+     */
+    401: ErrorResponseDto;
+    /**
+     * FORBIDDEN
+     */
+    403: ErrorResponseDto;
+    /**
+     * RATE_LIMITED
+     */
+    429: ErrorResponseDto;
+    /**
+     * INTERNAL_SERVER_ERROR
+     */
+    500: ErrorResponseDto;
+};
+
+export type AdminControllerListTransactionsError = AdminControllerListTransactionsErrors[keyof AdminControllerListTransactionsErrors];
+
+export type AdminControllerListTransactionsResponses = {
+    /**
+     * List all transactions, newest first
+     */
+    200: LedgerPageDto;
+};
+
+export type AdminControllerListTransactionsResponse = AdminControllerListTransactionsResponses[keyof AdminControllerListTransactionsResponses];
 
 export type TransactionsControllerListOwnData = {
     body?: never;
@@ -646,33 +692,39 @@ export type TransactionsControllerTransferResponses = {
 
 export type TransactionsControllerTransferResponse = TransactionsControllerTransferResponses[keyof TransactionsControllerTransferResponses];
 
-export type AdminControllerListUsersData = {
+export type HealthControllerCheckData = {
     body?: never;
     path?: never;
-    query?: {
-        /**
-         * nextCursor of the previous page.
-         */
-        cursor?: string;
-        limit?: number;
-        /**
-         * Created at or after this time.
-         */
-        from?: string;
-        /**
-         * Created before this time.
-         */
-        to?: string;
-        status?: UserStatus;
-    };
-    url: '/api/v1/admin/users';
+    query?: never;
+    url: '/health';
 };
 
-export type AdminControllerListUsersErrors = {
+export type HealthControllerCheckErrors = {
     /**
-     * INVALID_FILTER, VALIDATION_ERROR
+     * unavailable
      */
-    400: ErrorResponseDto;
+    503: HealthDto;
+};
+
+export type HealthControllerCheckError = HealthControllerCheckErrors[keyof HealthControllerCheckErrors];
+
+export type HealthControllerCheckResponses = {
+    /**
+     * ok
+     */
+    200: HealthDto;
+};
+
+export type HealthControllerCheckResponse = HealthControllerCheckResponses[keyof HealthControllerCheckResponses];
+
+export type WalletControllerFindOwnData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/wallet';
+};
+
+export type WalletControllerFindOwnErrors = {
     /**
      * UNAUTHENTICATED
      */
@@ -681,6 +733,10 @@ export type AdminControllerListUsersErrors = {
      * FORBIDDEN
      */
     403: ErrorResponseDto;
+    /**
+     * NOT_FOUND
+     */
+    404: ErrorResponseDto;
     /**
      * RATE_LIMITED
      */
@@ -691,69 +747,13 @@ export type AdminControllerListUsersErrors = {
     500: ErrorResponseDto;
 };
 
-export type AdminControllerListUsersError = AdminControllerListUsersErrors[keyof AdminControllerListUsersErrors];
+export type WalletControllerFindOwnError = WalletControllerFindOwnErrors[keyof WalletControllerFindOwnErrors];
 
-export type AdminControllerListUsersResponses = {
+export type WalletControllerFindOwnResponses = {
     /**
-     * List users with their wallet balance, newest first
+     * Read the own wallet balance
      */
-    200: DirectoryPageDto;
+    200: WalletDto;
 };
 
-export type AdminControllerListUsersResponse = AdminControllerListUsersResponses[keyof AdminControllerListUsersResponses];
-
-export type AdminControllerListTransactionsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * nextCursor of the previous page.
-         */
-        cursor?: string;
-        limit?: number;
-        /**
-         * Created at or after this time.
-         */
-        from?: string;
-        /**
-         * Created before this time.
-         */
-        to?: string;
-        type?: MoneyOperation;
-    };
-    url: '/api/v1/admin/transactions';
-};
-
-export type AdminControllerListTransactionsErrors = {
-    /**
-     * INVALID_FILTER, VALIDATION_ERROR
-     */
-    400: ErrorResponseDto;
-    /**
-     * UNAUTHENTICATED
-     */
-    401: ErrorResponseDto;
-    /**
-     * FORBIDDEN
-     */
-    403: ErrorResponseDto;
-    /**
-     * RATE_LIMITED
-     */
-    429: ErrorResponseDto;
-    /**
-     * INTERNAL_SERVER_ERROR
-     */
-    500: ErrorResponseDto;
-};
-
-export type AdminControllerListTransactionsError = AdminControllerListTransactionsErrors[keyof AdminControllerListTransactionsErrors];
-
-export type AdminControllerListTransactionsResponses = {
-    /**
-     * List all transactions, newest first
-     */
-    200: LedgerPageDto;
-};
-
-export type AdminControllerListTransactionsResponse = AdminControllerListTransactionsResponses[keyof AdminControllerListTransactionsResponses];
+export type WalletControllerFindOwnResponse = WalletControllerFindOwnResponses[keyof WalletControllerFindOwnResponses];

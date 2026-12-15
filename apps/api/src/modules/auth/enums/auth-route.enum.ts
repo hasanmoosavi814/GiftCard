@@ -1,9 +1,9 @@
 export enum AuthRoute {
+  ME = "me",
   ROOT = "auth",
   CSRF = "csrf",
-  REGISTER = "register",
   LOGIN = "login",
-  REFRESH = "refresh",
   LOGOUT = "logout",
-  ME = "me",
+  REFRESH = "refresh",
+  REGISTER = "register",
 }

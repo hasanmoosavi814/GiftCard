@@ -1,34 +1,32 @@
-import {
-  HISTORY_DOCS,
-  TOP_UP_DOCS,
-  TRANSFER_DOCS,
-} from "@transactions/utils/transactions-docs.constants";
-import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
-import { ApiTags } from "@nestjs/swagger";
-import { DocsTag } from "@docs/enums/docs-tag.enum";
-import { TransactionQueryDto } from "@transactions/dto/transaction-query.dto";
 import { Body, Controller, Get, Post } from "@nestjs/common";
-import { Query, Res } from "@nestjs/common";
+import { TransactionQueryDto } from "@transactions/dto/transaction-query.dto";
 import { CurrentUser, Roles } from "@auth";
-import { MONEY_RATE_LIMIT } from "@transactions/utils/transactions.constants";
 import { TransactionsRoute } from "@transactions/enums/transactions-route.enum";
+import { MONEY_RATE_LIMIT } from "@transactions/utils/transactions.constants";
+import { TransferService } from "@transactions/services/transfer.service";
 import { IdempotencyKey } from "@transactions/decorators/idempotency-key.decorator";
+import { HistoryService } from "@transactions/services/history.service";
+import { TRANSFER_DOCS } from "@transactions/utils/transactions-docs.constants";
 import { presentResult } from "@transactions/helpers/outcome.helper";
-import { TransferService } from "@transactions/transfer.service";
-import { HistoryService } from "@transactions/history.service";
-import { TopUpService } from "@transactions/top-up.service";
+import { TopUpService } from "@transactions/services/top-up.service";
+import { HISTORY_DOCS } from "@transactions/utils/transactions-docs.constants";
+import { TOP_UP_DOCS } from "@transactions/utils/transactions-docs.constants";
+import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
 import { WalletRoute } from "@wallet";
-import { RequestId } from "@common/decorators/request-id.decorator";
 import { TransferDto } from "@transactions/dto/transfer.dto";
+import { Query, Res } from "@nestjs/common";
+import { RequestId } from "@common/decorators/request-id.decorator";
 import { TopUpDto } from "@transactions/dto/top-up.dto";
 import { Throttle } from "@nestjs/throttler";
+import { ApiTags } from "@nestjs/swagger";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { Role } from "@generated/prisma/enums";
 
+import type { AuthenticatedUser } from "@giftcard/types";
 import type { MoneyReceipt } from "@transactions/types/transactions.types";
 import type { HistoryItem } from "@transactions/types/history.types";
-import type { Page } from "@common/types/pagination.types";
-import type { AuthenticatedUser } from "@giftcard/types";
 import type { Response } from "express";
+import type { Page } from "@common/types/pagination.types";
 
 @Roles(Role.USER)
 @ApiTags(DocsTag.WALLET)

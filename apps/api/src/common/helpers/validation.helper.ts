@@ -1,8 +1,8 @@
 import { ErrorCode } from "@common/enums/error-code.enum";
 import { AppError } from "@common/errors/app.error";
 
-import type { ValidationError } from "class-validator";
 import type { ConstraintContext } from "@common/types/error.types";
+import type { ValidationError } from "class-validator";
 
 const readConstraintCode = ({ contexts }: ValidationError): ErrorCode =>
   Object.values((contexts ?? {}) as Record<string, ConstraintContext>)[0]

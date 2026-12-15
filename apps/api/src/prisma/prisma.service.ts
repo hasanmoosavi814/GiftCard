@@ -1,8 +1,8 @@
+import { DATABASE_CONNECTION_TIMEOUT_MS } from "@database/utils/database.constants";
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { Logger, OnModuleDestroy } from "@nestjs/common";
-import { DATABASE_CONNECTION_TIMEOUT_MS } from "@database/utils/database.constants";
-import { DatabaseLogMessage } from "@database/enums/database-log-message.enum";
 import { describeErrorSafely } from "@common/helpers/error.helper";
+import { DatabaseLogMessage } from "@database/enums/database-log-message.enum";
 import { PrismaClient } from "@generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { NodeEnv } from "@config/enums/node-env.enum";

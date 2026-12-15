@@ -1,5 +1,5 @@
 export enum SecurityScheme {
+  CSRF = "csrfToken",
   ACCESS = "accessCookie",
   REFRESH = "refreshCookie",
-  CSRF = "csrfToken",
 }

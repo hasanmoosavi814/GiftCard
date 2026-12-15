@@ -1,6 +1,6 @@
-import { HistoryPageDto } from "@transactions/dto/transaction-response.dto";
-import { MoneyReceiptDto } from "@transactions/dto/transaction-response.dto";
 import { LIST_ERRORS, MONEY_ERRORS } from "@docs/utils/docs.constants";
+import { MoneyReceiptDto } from "@transactions/dto/transaction-response.dto";
+import { HistoryPageDto } from "@transactions/dto/transaction-response.dto";
 import { EndpointAccess } from "@docs/enums/endpoint-access.enum";
 import { HttpStatus } from "@nestjs/common";
 import { ErrorCode } from "@common/enums/error-code.enum";

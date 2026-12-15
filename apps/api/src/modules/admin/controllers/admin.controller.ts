@@ -1,17 +1,15 @@
-import {
-  LIST_USERS_DOCS,
-  LIST_TRANSACTIONS_DOCS,
-} from "@admin/utils/admin-docs.constants";
-import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
-import { ApiTags } from "@nestjs/swagger";
-import { DocsTag } from "@docs/enums/docs-tag.enum";
+import { LIST_TRANSACTIONS_DOCS } from "@admin/utils/admin-docs.constants";
 import { Controller, Get, Query } from "@nestjs/common";
-import { CurrentUser, Roles } from "@auth";
 import { TransactionQueryDto } from "@transactions";
-import { AdminService } from "@admin/admin.service";
+import { CurrentUser, Roles } from "@auth";
+import { LIST_USERS_DOCS } from "@admin/utils/admin-docs.constants";
 import { UserQueryDto } from "@admin/dto/user-query.dto";
+import { AdminService } from "@admin/services/admin.service";
+import { ApiEndpoint } from "@docs/decorators/api-endpoint.decorator";
 import { AdminRoute } from "@admin/enums/admin-route.enum";
 import { RequestId } from "@common/decorators/request-id.decorator";
+import { ApiTags } from "@nestjs/swagger";
+import { DocsTag } from "@docs/enums/docs-tag.enum";
 import { Role } from "@generated/prisma/enums";
 
 import type { AuthenticatedUser } from "@giftcard/types";

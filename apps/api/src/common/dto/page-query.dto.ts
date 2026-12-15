@@ -1,11 +1,9 @@
-import {
-  ApiPageSize,
-  ApiTimeFilter,
-} from "@docs/decorators/api-fields.decorator";
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { timestampSchema } from "@common/schemas/pagination.schema";
 import { pageSizeSchema } from "@common/schemas/pagination.schema";
+import { ApiTimeFilter } from "@docs/decorators/api-fields.decorator";
 import { cursorSchema } from "@common/schemas/pagination.schema";
+import { ApiPageSize } from "@docs/decorators/api-fields.decorator";
 import { IsFilter } from "@common/decorators/is-filter.decorator";
 
 export class PageQueryDto {
