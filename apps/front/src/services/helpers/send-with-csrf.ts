@@ -25,11 +25,8 @@ export const sendWithCsrf: ApiQuery = async (args, api, extraOptions) => {
       if (issued.error) return issued;
       csrfToken = (issued.data as CsrfTokenDto).csrfToken;
     }
-    return sendRequest(
-      { ...request, headers: { [CSRF_HEADER]: csrfToken } },
-      api,
-      extraOptions,
-    );
+    const headers = { ...request.headers, [CSRF_HEADER]: csrfToken };
+    return sendRequest({ ...request, headers }, api, extraOptions);
   };
 
   const result = await sendMutation();

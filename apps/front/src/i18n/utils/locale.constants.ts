@@ -12,3 +12,6 @@ export const MESSAGE_LOADERS = {
   en: () => import("@i18n/messages/en"),
   ar: () => import("@i18n/messages/ar"),
 } satisfies Record<AppLocale, () => Promise<{ default: Messages }>>;
+
+export const LEFT_TO_RIGHT_ISOLATE = "⁦";
+export const POP_DIRECTIONAL_ISOLATE = "⁩";

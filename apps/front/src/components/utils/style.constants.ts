@@ -10,3 +10,8 @@ export const QUIET_BUTTON_STYLE =
   "border border-darkest-gray text-primary hover:bg-light-gray";
 
 export const TEXT_LINK_STYLE = `rounded-sm font-medium underline underline-offset-4 ${FOCUS_STYLE}`;
+
+export const PANEL_STYLE =
+  "rounded-theme flex flex-col gap-4 border border-border-gray p-5 md:p-6";
+
+export const PANEL_TITLE_STYLE = "text-xl font-bold";

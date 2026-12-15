@@ -48,7 +48,63 @@ const ar = {
   wallet: {
     title: "محفظتك",
     signedInAs: "أنت مسجّل الدخول باسم <account></account>.",
-    pending: "الرصيد وعمليات الشحن والتحويل غير متاحة في هذه الصفحة بعد.",
+    adminNotice:
+      "حسابات المسؤولين ليس لها محفظة. راجِع المحافظ والمعاملات من خلال واجهة برمجة التطبيقات الخاصة بالمسؤول.",
+    balance: {
+      title: "الرصيد",
+      loading: "جارٍ تحميل الرصيد…",
+      retry: "حاول مرة أخرى",
+      demoNote:
+        "أموال DEMO وهمية، ولا يمكن سحبها أو استخدامها خارج هذا العرض التجريبي.",
+    },
+    topUp: {
+      title: "إضافة أموال DEMO",
+      amount: "المبلغ",
+      hint: "حتى {perRequest} في المرة الواحدة و{perDay} في اليوم.",
+      submit: "إضافة الأموال",
+      sending: "جارٍ إضافة الأموال…",
+      success: "تمت إضافة {amount} إلى محفظتك.",
+      pendingRequest: "إضافة {amount} إلى محفظتك.",
+    },
+    transfer: {
+      title: "إرسال أموال DEMO",
+      recipient: "البريد الإلكتروني للمستلم",
+      amount: "المبلغ",
+      review: "مراجعة التحويل",
+      reviewTitle: "تحقّق من التحويل قبل إرساله",
+      confirm: "أرسل الآن",
+      sending: "جارٍ الإرسال…",
+      edit: "تعديل",
+      success: "تم إرسال {amount}.",
+      pendingRequest: "إرسال {amount} إلى {recipient}.",
+    },
+    feedback: {
+      transactionId: "رقم المعاملة: {id}",
+      replayed: "سبق تنفيذ هذا الطلب، ولم يُخصم أي مبلغ مرتين.",
+      uncertainTitle: "تعذّر تأكيد النتيجة",
+      uncertainHint:
+        "تؤدي إعادة المحاولة إلى إرسال الطلب نفسه، لذلك يُنفَّذ مرة واحدة على الأكثر. إذا تجاهلته، فراجِع السجل قبل إرساله من جديد.",
+      retry: "إعادة المحاولة",
+      discard: "تجاهل",
+    },
+    history: {
+      title: "السجل",
+      loading: "جارٍ تحميل السجل…",
+      retry: "حاول مرة أخرى",
+      emptyTitle: "لا توجد معاملات بعد",
+      emptyHint: "أضف أموال DEMO لتظهر أول معاملة.",
+      more: "عرض المزيد",
+      loadingMore: "جارٍ تحميل المزيد…",
+      topUp: "شحن الرصيد",
+      sent: "تحويل صادر",
+      received: "تحويل وارد",
+      incoming: "+{amount}",
+      outgoing: "−{amount}",
+      transactionId: "المعرّف {id}",
+    },
+  },
+  money: {
+    amount: "{amount} DEMO",
   },
   validation: {
     emailRequired: "أدخل بريدك الإلكتروني.",
@@ -57,6 +113,12 @@ const ar = {
     passwordTooShort: "استخدم 8 أحرف على الأقل.",
     passwordTooLong: "استخدم 128 حرفًا كحد أقصى.",
     passwordNeedsDigit: "أضف رقمًا واحدًا على الأقل.",
+    amountRequired: "أدخل المبلغ.",
+    amountInvalid: "أدخل مبلغًا مثل 25 أو 25.50، بخانتين عشريتين على الأكثر.",
+    amountTooSmall: "أدخل مبلغًا أكبر من صفر.",
+    amountTooLarge: "هذا المبلغ كبير جدًا.",
+    recipientIsSelf:
+      "لا يمكنك إرسال أموال إلى نفسك. أدخل البريد الإلكتروني لمستخدم آخر.",
   },
   localeSwitcher: {
     label: "اللغة",
