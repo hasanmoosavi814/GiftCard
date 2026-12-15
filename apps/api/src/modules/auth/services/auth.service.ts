@@ -1,7 +1,7 @@
 import { hashPassword, verifyPassword } from "@auth/helpers/password.helper";
 import { PUBLIC_USER_SELECT } from "@auth/utils/auth.constants";
 import { isUniqueViolation } from "@common/helpers/error.helper";
-import { SessionService } from "@auth/session.service";
+import { SessionService } from "@auth/services/session.service";
 import { PrismaService } from "@database/prisma.service";
 import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";

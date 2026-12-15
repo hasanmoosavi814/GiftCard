@@ -1,10 +1,8 @@
 import { SatisfiesSchema } from "@common/decorators/satisfies-schema.decorator";
-import {
-  ApiAmountInput,
-  ApiEmail,
-} from "@docs/decorators/api-fields.decorator";
+import { ApiAmountInput } from "@docs/decorators/api-fields.decorator";
 import { IsMinorUnits } from "@common/decorators/is-minor-units.decorator";
 import { emailSchema } from "@giftcard/validation";
+import { ApiEmail } from "@docs/decorators/api-fields.decorator";
 
 export class TransferDto {
   @ApiEmail("Email of another active user.")

@@ -1,31 +1,23 @@
-import {
-  ApiOperationType,
-  ApiTimestamp,
-} from "@docs/decorators/api-fields.decorator";
 import { ApiAmount, ApiCurrency } from "@docs/decorators/api-fields.decorator";
 import { TransactionDirection } from "@transactions/enums/transaction-direction.enum";
 import { ApiId, ApiNextCursor } from "@docs/decorators/api-fields.decorator";
 import { TransactionStatus } from "@transactions/enums/transaction-status.enum";
+import { ApiOperationType } from "@docs/decorators/api-fields.decorator";
 import { MoneyOperation } from "@generated/prisma/enums";
+import { ApiTimestamp } from "@docs/decorators/api-fields.decorator";
 import { ApiProperty } from "@nestjs/swagger";
 
 import type { TransactionSummary } from "@transactions/types/history.types";
 import type { LedgerTransaction } from "@transactions/types/history.types";
-import type { HistoryItem } from "@transactions/types/history.types";
 import type { MoneyReceipt } from "@transactions/types/transactions.types";
+import type { HistoryItem } from "@transactions/types/history.types";
 import type { Currency } from "@generated/prisma/enums";
 import type { Page } from "@common/types/pagination.types";
 
 export class MoneyReceiptDto implements MoneyReceipt {
-  @ApiId()
-  transactionId: string;
-
-  @ApiAmount("Moved amount in minor units.")
-  amountMinor: string;
-
-  @ApiCurrency()
-  currency: Currency;
-
+  @ApiId() transactionId: string;
+  @ApiCurrency() currency: Currency;
+  @ApiAmount("Moved amount in minor units.") amountMinor: string;
   @ApiProperty({ enum: TransactionStatus, enumName: "TransactionStatus" })
   status: TransactionStatus;
 }
@@ -34,11 +26,8 @@ class TransactionSummaryDto
   extends MoneyReceiptDto
   implements TransactionSummary
 {
-  @ApiOperationType()
-  type: MoneyOperation;
-
-  @ApiTimestamp()
-  createdAt: string;
+  @ApiTimestamp() createdAt: string;
+  @ApiOperationType() type: MoneyOperation;
 }
 
 export class HistoryItemDto
@@ -78,9 +67,6 @@ export class HistoryPageDto implements Page<HistoryItem> {
 }
 
 export class LedgerPageDto implements Page<LedgerTransaction> {
-  @ApiProperty({ type: [LedgerTransactionDto] })
-  items: LedgerTransactionDto[];
-
-  @ApiNextCursor()
-  nextCursor: string | null;
+  @ApiNextCursor() nextCursor: string | null;
+  @ApiProperty({ type: [LedgerTransactionDto] }) items: LedgerTransactionDto[];
 }

@@ -1,5 +1,5 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { SessionService } from "@auth/session.service";
+import { SessionService } from "@auth/services/session.service";
 import { AuthMetadata } from "@auth/enums/auth-metadata.enum";
 import { AuthCookie } from "@auth/enums/auth-cookie.enum";
 import { readCookie } from "@auth/helpers/auth-cookies.helper";

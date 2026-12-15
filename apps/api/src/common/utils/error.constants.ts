@@ -1,6 +1,6 @@
-import { HttpStatus } from "@nestjs/common";
 import { PostgresErrorCode } from "@common/enums/postgres-error-code.enum";
 import { PrismaErrorCode } from "@common/enums/prisma-error-code.enum";
+import { HttpStatus } from "@nestjs/common";
 import { ErrorCode } from "@common/enums/error-code.enum";
 
 export const STACK_FRAME_PATTERN = /^\s+at /;

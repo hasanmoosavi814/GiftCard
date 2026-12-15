@@ -1,6 +1,6 @@
 export enum DocsTag {
   HEALTH = "Health",
-  AUTH = "Authentication",
   WALLET = "Wallet",
+  AUTH = "Authentication",
   ADMIN = "Administration (read-only)",
 }

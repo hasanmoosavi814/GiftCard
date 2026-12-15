@@ -1,7 +1,7 @@
 import { DOCS_DESCRIPTION, DOCS_TITLE } from "@docs/utils/docs.constants";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { DOCS_VERSION } from "@docs/utils/docs.constants";
 import { SecurityScheme } from "@docs/enums/security-scheme.enum";
+import { DOCS_VERSION } from "@docs/utils/docs.constants";
 import { AuthCookie } from "@auth/enums/auth-cookie.enum";
 import { HttpHeader } from "@common/enums/http-header.enum";
 import { DocsPath } from "@docs/enums/docs-path.enum";

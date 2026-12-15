@@ -1,14 +1,12 @@
-import {
-  creditWallet,
-  debitWallet,
-} from "@transactions/helpers/posting.helper";
 import { MoneyOperation, UserStatus } from "@generated/prisma/enums";
-import { IdempotencyService } from "@transactions/idempotency.service";
+import { IdempotencyService } from "@transactions/services/idempotency.service";
 import { readDatabaseTime } from "@transactions/helpers/wallet-lock.helper";
 import { postTransaction } from "@transactions/helpers/posting.helper";
 import { rejectOperation } from "@transactions/helpers/outcome.helper";
 import { parseMinorUnits } from "@common/helpers/minor-units.helper";
 import { MAX_MINOR_UNITS } from "@common/utils/money.constants";
+import { creditWallet } from "@transactions/helpers/posting.helper";
+import { debitWallet } from "@transactions/helpers/posting.helper";
 import { lockWallets } from "@transactions/helpers/wallet-lock.helper";
 import { Injectable } from "@nestjs/common";
 import { ErrorCode } from "@common/enums/error-code.enum";

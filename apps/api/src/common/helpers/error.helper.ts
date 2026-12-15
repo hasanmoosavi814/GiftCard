@@ -1,8 +1,8 @@
 import { ERROR_CODE_BY_CLIENT_STATUS } from "@common/utils/error.constants";
 import { TRANSACTION_CONFLICT_CODES } from "@common/utils/error.constants";
 import { RETRYABLE_DATABASE_CODES } from "@common/utils/error.constants";
-import { databaseErrorSchema } from "@common/schemas/driver-error.schema";
 import { NON_ERROR_DESCRIPTION } from "@common/utils/error.constants";
+import { databaseErrorSchema } from "@common/schemas/driver-error.schema";
 import { STACK_FRAME_PATTERN } from "@common/utils/error.constants";
 import { PrismaErrorCode } from "@common/enums/prisma-error-code.enum";
 import { HttpStatus } from "@nestjs/common";

@@ -1,5 +1,5 @@
-import type { DIRECTORY_USER_SELECT } from "@admin/utils/admin.constants";
 import type { Currency, Role, UserStatus } from "@generated/prisma/enums";
+import type { DIRECTORY_USER_SELECT } from "@admin/utils/admin.constants";
 import type { Prisma } from "@generated/prisma/client";
 
 export type AdminReader = { actorId: string; requestId: string };
@@ -10,9 +10,9 @@ export type DirectoryRecord = Prisma.UserGetPayload<{
 
 export type DirectoryUser = {
   id: string;
-  email: string;
   role: Role;
-  status: UserStatus;
+  email: string;
   createdAt: string;
+  status: UserStatus;
   wallet: { id: string; balanceMinor: string; currency: Currency } | null;
 };

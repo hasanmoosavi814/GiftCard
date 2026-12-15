@@ -1,14 +1,12 @@
 import { ArgumentsHost, Catch, ExceptionFilter, Logger } from "@nestjs/common";
-import {
-  classifyError,
-  describeErrorSafely,
-} from "@common/helpers/error.helper";
-import { ERROR_MESSAGES } from "@giftcard/config";
 import { REJECTED_ACCESS_STATUSES } from "@common/utils/error.constants";
+import { describeErrorSafely } from "@common/helpers/error.helper";
 import { rememberErrorCode } from "@common/helpers/request-log.helper";
 import { describeRequest } from "@common/helpers/request-log.helper";
-import { LogEvent } from "@common/enums/log-event.enum";
+import { ERROR_MESSAGES } from "@giftcard/config";
+import { classifyError } from "@common/helpers/error.helper";
 import { HttpStatus } from "@nestjs/common";
+import { LogEvent } from "@common/enums/log-event.enum";
 
 import type { Request, Response } from "express";
 

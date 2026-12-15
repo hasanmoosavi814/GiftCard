@@ -1,12 +1,11 @@
-import { digestToken, toJwtTime } from "@auth/helpers/token.helper";
 import { buildActiveSessionFilter } from "@auth/helpers/session.helper";
+import { digestToken, toJwtTime } from "@auth/helpers/token.helper";
 import { refreshClaimsSchema } from "@auth/schemas/session-claims.schema";
-import { accessClaimsSchema } from "@auth/schemas/session-claims.schema";
 import { ACCESS_TOKEN_TTL_MS } from "@auth/utils/session.constants";
+import { accessClaimsSchema } from "@auth/schemas/session-claims.schema";
 import { PUBLIC_USER_SELECT } from "@auth/utils/auth.constants";
 import { Injectable, Logger } from "@nestjs/common";
 import { RotationOutcome } from "@auth/enums/rotation-outcome.enum";
-import { LogEvent } from "@common/enums/log-event.enum";
 import { SESSION_TTL_MS } from "@auth/utils/session.constants";
 import { JWT_ALGORITHM } from "@auth/utils/session.constants";
 import { ConfigService } from "@nestjs/config";
@@ -14,12 +13,13 @@ import { PrismaService } from "@database/prisma.service";
 import { JwtService } from "@nestjs/jwt";
 import { randomUUID } from "node:crypto";
 import { ConfigKey } from "@config/enums/config-key.enum";
+import { LogEvent } from "@common/enums/log-event.enum";
 
 import type { AccessClaims, RefreshClaims } from "@auth/types/session.types";
+import type { AuthenticatedUser } from "@giftcard/types";
 import type { PreparedSession } from "@auth/types/session.types";
 import type { RotationResult } from "@auth/types/session.types";
 import type { SessionTokens } from "@auth/types/session.types";
-import type { AuthenticatedUser } from "@giftcard/types";
 import type { JwtConfig } from "@config/types/config.types";
 import type { ZodType } from "zod";
 

@@ -1,5 +1,5 @@
-import type { accessClaimsSchema } from "@auth/schemas/session-claims.schema";
 import type { refreshClaimsSchema } from "@auth/schemas/session-claims.schema";
+import type { accessClaimsSchema } from "@auth/schemas/session-claims.schema";
 import type { AuthenticatedUser } from "@giftcard/types";
 import type { RotationOutcome } from "@auth/enums/rotation-outcome.enum";
 import type { z } from "zod";
