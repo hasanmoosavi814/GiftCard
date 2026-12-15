@@ -3,71 +3,303 @@ Candidate: Hasan Moosavi (حسن موسوی)
 Repository: https://github.com/hasanmoosavi814/GiftCard
 
 STATUS
-This is the monorepo foundation, not a completed wallet assessment. The API
-starts with configuration, PostgreSQL and input-validation infrastructure.
-Wallet/auth/admin features, Swagger and sensitive backend tests are pending.
+The backend is complete for the assessment: registration and login, wallet, demo
+top-up, transfers, history, a read-only admin API, Swagger, structured logs and
+tests. The frontend, in English and Arabic, can create an account, sign in and out,
+show the balance, add DEMO funds, send them to another user and list the history.
 No real payment gateway or gift-card issuance is in scope.
+
+QUICK START WITH DOCKER
+Only Docker with Compose and a POSIX shell are needed (on Windows, Git Bash).
+  cp .env.example .env
+  export JWT_SECRET=$(openssl rand -hex 32) JWT_REFRESH_SECRET=$(openssl rand -hex 32)
+  docker compose -f compose.yaml -f compose.apps.yaml up --build --wait
+Swagger UI: http://localhost:4000/docs   Frontend: http://localhost:3000/en
+Keep the shell open, or put both secrets into .env: every Compose command needs them.
+Stop with: docker compose -f compose.yaml -f compose.apps.yaml down
+The backend alone, without the frontend, starts with the same command ending in api:
+  docker compose -f compose.yaml -f compose.apps.yaml up --build --wait api
+
+WALKTHROUGH
+In the browser, open http://localhost:3000/en and create account A. In a private
+window create account B. Add 100 DEMO to A, then send 80 from A to B and confirm.
+A shows 20.00 DEMO and B 80.00 DEMO, and both histories list the transfer.
+
+In Swagger UI, run GET /api/v1/auth/csrf, copy csrfToken, select Authorize and paste
+it under csrfToken. Then register and try the other routes; the browser keeps the
+session cookies. The same with curl, in the shell from the quick start:
+
+  API=http://localhost:4000/api/v1
+  csrf() { curl -s -c "$1" "$API/auth/csrf" | sed 's/.*:"\(.*\)".*/\1/'; }
+  post() { curl -s -w ' [%{http_code}]\n' -b "$1" -c "$1" -H "X-CSRF-Token: $2" \
+    -H "Origin: http://localhost:3000" -H "Content-Type: application/json" \
+    -H "Idempotency-Key: $5" -d "$4" "$API$3"; }
+  get() { curl -s -w ' [%{http_code}]\n' -b "$1" "$API$2"; }
+  KEY1=11111111-1111-4111-8111-111111111111
+  KEY2=22222222-2222-4222-8222-222222222222
+
+  A=$(csrf a.jar); B=$(csrf b.jar)
+  post b.jar "$B" /auth/register '{"email":"b@example.test","password":"example-pass-1"}'
+  post a.jar "$A" /auth/register '{"email":"a@example.test","password":"example-pass-1"}'
+  post a.jar "$A" /auth/login '{"email":"a@example.test","password":"example-pass-1"}'
+  post a.jar "$A" /wallet/topups '{"amountMinor":"10000"}' $KEY1
+  post a.jar "$A" /wallet/transfers \
+    '{"recipientEmail":"b@example.test","amountMinor":"8000"}' $KEY2
+  post a.jar "$A" /wallet/transfers \
+    '{"recipientEmail":"b@example.test","amountMinor":"8000"}' $KEY2
+  get a.jar /wallet
+  get b.jar /wallet/transactions
+
+The repeated transfer returns the same transactionId and moves nothing, so A has
+"2000" and B has "8000". Now create an administrator and read both lists:
+
+  export ADMIN_EMAIL=admin@example.test ADMIN_PASSWORD=example-admin-1
+  docker compose -f compose.yaml -f compose.apps.yaml run --rm --no-deps \
+    -e ADMIN_EMAIL -e ADMIN_PASSWORD api node dist/scripts/create-admin.js
+  C=$(csrf admin.jar)
+  post admin.jar "$C" /auth/login \
+    '{"email":"admin@example.test","password":"example-admin-1"}'
+  get admin.jar /admin/users
+  get admin.jar "/admin/transactions?type=TRANSFER"
+  get a.jar /admin/users
+
+The last request answers 403. Amounts are strings of minor units: "10000" is 100.00
+DEMO.
 
 ARCHITECTURE
 - npm workspaces/Turborepo, strict TypeScript and @giftcard/* private packages.
 - apps/api: one NestJS process, Prisma 7 with pg adapter, one PostgreSQL database.
+  Modules: auth, wallet, transactions, admin and health; they call each other in
+  process.
 - apps/front: Next.js standalone output; English /en and Arabic /ar with RTL.
+  RTK Query calls the API with the HttpOnly cookies; the browser never stores a token.
+  Changing requests send the CSRF token and fetch a new one once if it was rejected.
+  When the access cookie expires, one refresh runs for all open tabs (Web Locks), and
+  sign-in and sign-out reach the other tabs through BroadcastChannel. The redirect of
+  signed-out visitors is only for convenience: the API checks every request.
+  Amounts are typed as decimals (Arabic digits work too) and sent as minor-unit
+  strings; no floating point is used. Each confirmed top-up or transfer gets one
+  Idempotency-Key. Until the server answers, the key and payload stay in the tab's
+  sessionStorage. When the answer is lost, the page (also after a reload) offers to
+  retry with the same key and never creates a new one by itself. Sign-out clears them.
+  Balance and history are reloaded from the server after every completed request.
 - packages/*: shared types/config/validation/UI and TypeScript/ESLint tooling.
-- Target wallet contract: REST under /api/v1 and Swagger /docs, pending implementation.
-- Generic reusable infrastructure remains; previous product/order contracts,
-  business seed, project artwork and unrelated workspace configuration are removed.
+- packages/api-client: types generated from the API, for the frontend. Run
+  npm run codegen after changing a route or DTO; it needs no database. CI fails when
+  the committed files are out of date. Never edit openapi.json or src/generated.
+- REST under /api/v1. Swagger UI at /docs and OpenAPI JSON at /docs-json.
 
-PLANNED MONEY DECISIONS
-USD integer minor units, PostgreSQL BIGINT and JSON digit strings; no floats.
-Atomic debit/credit/ledger/audit/idempotent response; deterministic row locks;
-database CHECKs for nonnegative balances; actor/operation/key uniqueness bound
-to a canonical request hash. Real PostgreSQL concurrency, rollback and restart
-replay tests are required before the wallet is considered complete.
+SETTINGS
+All are in .env.example. The API does not start with invalid values.
+  DATABASE_URL                         connection of the API, as the limited role
+  DATABASE_URL_UNPOOLED                owner connection, only for migrations and for
+                                       creating the limited role
+  APP_DB_USER, APP_DB_PASSWORD         the limited role in the Docker stack; URL-safe
+  JWT_SECRET, JWT_REFRESH_SECRET       two different secrets of 32 characters or more
+  CORS_ORIGINS                         exact browser origins, separated by commas
+  API_DOCS_ORIGIN                      origin the API is opened at, for example
+                                       http://localhost:4000. Turns /docs on and lets
+                                       Swagger UI send requests. Empty: docs are off
+  DEMO_TOP_UP_ENABLED                  true allows demo top-ups; default false
+  TRUST_PROXY                          proxy addresses such as 10.0.0.0/8, only behind
+                                       a proxy; otherwise clients could forge the
+                                       address used for rate limits
+  API_PORT, FRONT_PORT, POSTGRES_PORT  host ports for Docker. After changing API_PORT,
+                                       change API_DOCS_ORIGIN as well
+Leave API_DOCS_ORIGIN empty and DEMO_TOP_UP_ENABLED false outside a demo.
+
+DATABASE FOUNDATION
+Tables: User, Wallet, Session, FinancialTransaction, LedgerEntry,
+IdempotencyRecord and AuditEvent, created by apps/api/prisma/migrations.
+Money is the fictional DEMO currency in integer minor units with two decimals:
+"1250" means 12.50 DEMO. PostgreSQL stores BIGINT, JSON carries digit strings and
+floats are never used. An amount or a balance is at most 1000000000000.
+PostgreSQL itself rejects:
+- an email that is duplicated, not lowercase or contains whitespace;
+- a second wallet for a user, and any reference to a missing record;
+- a balance below zero or above the maximum, and a transaction below 1;
+- a transfer without a source or to the same wallet, a top-up with a source;
+- a second ledger entry for the same transaction and account;
+- a transaction that does not commit with exactly two entries that add up to zero;
+- a repeated idempotency key for the same actor and operation;
+- changing or deleting transactions, ledger entries and audit events, and
+  deleting idempotency records or any user or wallet that has history.
+The append-only rules also block TRUNCATE. To empty a local database, use
+npm run db:reset, which deletes its Docker volume.
+
+DATABASE ROLES
+Migrations run as the database owner. The API runs as a separate role that cannot
+switch off these rules: it owns nothing, cannot delete or truncate any table, change
+transactions, ledger entries or audit events, or change a user's role, password or
+status. It may only read, insert, and update balances, sessions and idempotency
+results. npm run db:provision creates the role from DATABASE_URL and resets its
+privileges to this list; the Docker stack does it after every migration. With
+NODE_ENV=production the API refuses to start as the owner, otherwise it logs a warning.
+After adding a table or an updated column, extend
+apps/api/src/prisma/utils/runtime-role.constants.ts.
+
+AUTHENTICATION
+All routes are under /api/v1 except GET /health. Every route requires a signed-in
+user unless it is explicitly public.
+  GET  /auth/csrf      public; returns { csrfToken } and sets the csrf_token cookie
+  POST /auth/register  public; { email, password }; 201 with { id, email, role }
+  POST /auth/login     public; { email, password }; 200 with { id, email, role }
+  POST /auth/refresh   refresh cookie; 200, replaces both session cookies
+  POST /auth/logout    revokes the current session; 204
+  GET  /auth/me        signed-in user; { id, email, role }
+- Registration creates the user, one empty wallet and the session in a single
+  transaction. Passwords need 8 to 128 characters with a digit and are stored as
+  Argon2id hashes.
+- Tokens travel only in HttpOnly, SameSite=Strict cookies and never in JSON. They
+  are Secure whenever NODE_ENV is production.
+- Access tokens last 5 minutes. A session lasts at most 7 days and refreshing does
+  not extend it. The database is checked on every request, so logout and
+  revocation take effect immediately.
+- Each refresh token works once. Reusing an old one revokes its session, so a
+  client must not send two refresh requests at the same time.
+- Every POST, PUT, PATCH and DELETE needs an Origin header listed in CORS_ORIGINS
+  (or equal to API_DOCS_ORIGIN) and an X-CSRF-Token header equal to the csrf_token
+  cookie. Non-browser clients must send both themselves.
+- Limits per client address and minute: 10 for register and for login, 30 for
+  refresh, 100 for other routes except money mutations, which allow 30.
+  Private routes additionally enforce their limit per authenticated user,
+  independent of IP or session changes. Counters live in one API process;
+  multiple replicas require shared limiter storage or a trusted shared gateway.
+- Errors are { code, message, requestId }. requestId is also in X-Request-Id.
+
+ADMINISTRATOR
+Registration always creates a USER. To create an ADMIN, set ADMIN_EMAIL and
+ADMIN_PASSWORD in the shell and run npm run admin:create, which writes to the
+database in .env. The walkthrough shows the command for the Docker stack. It never
+changes an existing account. An administrator has no wallet.
+
+WALLET AND DEMO TOP-UP
+Both routes are for signed-in users with the USER role.
+  GET  /api/v1/wallet          { balanceMinor, currency }
+  POST /api/v1/wallet/topups   { amountMinor } and an Idempotency-Key header (UUID);
+                               201 { transactionId, amountMinor, currency, status }
+- Amounts are strings of minor units: "10000" is 100.00 DEMO. No real money moves.
+- Top-ups work only when DEMO_TOP_UP_ENABLED is true. It is off by default and on
+  in .env.example. Otherwise the answer is 403 DEMO_DISABLED.
+- Limits: 1000 DEMO per request and 5000 DEMO per UTC day and wallet.
+- Each top-up credits the wallet and debits the DEMO_ISSUANCE system account in the
+  ledger. That account is not a wallet and may be negative; wallets may not.
+- The wallet, transaction, ledger, audit event and idempotency result commit
+  together. The wallet row is locked first, so parallel requests cannot pass a limit.
+- Repeating a key with the same amount returns the stored result with the header
+  Idempotency-Replayed: true. This also applies to LIMIT_EXCEEDED, so use a new key
+  for a new attempt. The same key with another amount is 409 IDEMPOTENCY_CONFLICT.
+- After 503 RETRY_LATER, a timeout or a lost response, repeat the same key.
+
+TRANSFERS
+For signed-in users with the USER role. The sender is always the signed-in user.
+  POST /api/v1/wallet/transfers  { recipientEmail, amountMinor } and an
+                                 Idempotency-Key header (UUID); same 201 body as
+                                 a top-up, without details about the recipient
+- Both wallets are locked in one fixed order in a single transaction. The debit,
+  credit, two ledger entries, audit event and idempotency result commit together.
+- Errors: 400 INVALID_AMOUNT or SELF_TRANSFER; 404 RECIPIENT_UNAVAILABLE for an
+  unknown or disabled recipient or one without a wallet; 409 INSUFFICIENT_FUNDS,
+  BALANCE_LIMIT (the recipient's maximum) or IDEMPOTENCY_CONFLICT; 503 RETRY_LATER.
+- The 404 and the 409 balance errors are stored for their key, like LIMIT_EXCEEDED.
+- Database conflicts are retried up to three attempts with the same key. Waiting for
+  a locked wallet stops after 3 seconds with 503 RETRY_LATER.
+
+HISTORY AND ADMIN
+  GET /api/v1/wallet/transactions  USER; own top-ups and transfers:
+      { transactionId, type, direction, amountMinor, currency, status, createdAt }
+  GET /api/v1/admin/users          ADMIN; { id, email, role, status, createdAt,
+      wallet: { id, balanceMinor, currency } or null }
+  GET /api/v1/admin/transactions   ADMIN; all transactions, with sourceWalletId and
+      destinationWalletId instead of direction
+- Each answers { items, nextCursor }, newest first. Send nextCursor back as cursor
+  for the next page; null means the end.
+- Query: limit (1 to 100, default 20), cursor, from (inclusive) and to (exclusive)
+  as ISO 8601 times with an offset. Transactions also take type (TOP_UP, TRANSFER),
+  users also take status (ACTIVE, DISABLED). Invalid values are 400 INVALID_FILTER
+  and unknown parameters 400 VALIDATION_ERROR.
+- direction is INCOMING or OUTGOING. status is always COMPLETED: a transaction is
+  stored only once it has committed, so rejected requests do not appear.
+- History never says who the other party is. Administrators can only read, and every
+  admin read is stored as an audit event before its data is returned.
+
+LOGS
+The API writes one JSON object per line. Each has message, context, level and
+timestamp; request lines also have requestId, method, route, status, durationMs,
+actorId and errorCode.
+  request_completed       every request, except successful health checks
+  request_failed          unexpected error, with type, driver code and stack frames
+  access_rejected         401, 403 and 429 answers
+  admin_read              administrator list reads, also stored as audit events
+  money_conflict_retried  database conflict, tried again with the same key
+  money_rolled_back       technical failure; nothing of the request was stored
+  refresh_token_reused    a session was revoked
+To trace a failure, search for the requestId from the error response. Logs contain the
+route pattern instead of the URL, and never bodies, cookies, tokens, emails,
+idempotency keys or database error texts. Financial audit events are database rows
+that commit together with the money they describe.
 
 LOCAL SETUP
 Requirements: Docker with Compose, Node.js ^22.22.3 or >=24.15.0, npm 11.3.0.
 1. Run npm ci in the repository root.
 2. Copy .env.example to .env if you do not already have a local env. Configure
    both database URLs for the local assessment DB, never a shared live database.
-3. Set two independent JWT secrets (at least 32 characters) using:
+3. Set two different JWT secrets (at least 32 characters) using:
    node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 4. npm run db:up starts only PostgreSQL on 127.0.0.1:5433. It does not require
    JWT secrets. Development DB credentials in .env.example are local examples.
 5. npm run db:generate generates Prisma client. npm run db:migrate creates
    named development migrations; npm run db:deploy applies committed migrations.
+   Then npm run db:provision creates the limited role for the API.
+   These commands use the databases in .env: check that they are local.
 6. npm run dev starts both apps; dev:api and dev:front target individual apps.
+7. npm run test needs the PostgreSQL from step 4. It creates a temporary database,
+   applies every migration to it and drops it afterwards; the database in .env is
+   never used. Set TEST_DATABASE_URL for another local server, for example when
+   POSTGRES_PORT is not 5433. Non-local hosts are refused.
 
 DOCKER
 npm run docker:build builds both app images.
 npm run docker:up builds and starts the full stack, waiting for health checks.
 npm run docker:down removes its containers/network and keeps the database volume.
 The full stack combines compose.yaml and compose.apps.yaml. A one-shot migrate
-service finishes before API startup; the frontend waits for the API listener.
+service applies migrations and creates the API's database role before API startup; the
+frontend waits for a healthy API. The API container never receives the owner password.
 Published app ports bind to loopback: API 4000, frontend 3000 by default.
 API_PORT, FRONT_PORT and POSTGRES_PORT can select other host ports.
 The project uses its own giftcard Compose volume; existing external volumes
 are neither deleted nor migrated. Never use db:reset on data you need.
-Application containers run as a non-root user. The API image includes Prisma
-CLI/build tooling to support the migration job; further image slimming can
-separate a dedicated migrator after the domain is implemented.
-API Docker health currently checks the TCP listener, not ongoing DB readiness.
-Frontend health checks /en; CI checks /en and /ar. HTTP health endpoints remain
-future application work.
+Application containers run as a non-root user. The API image includes the Prisma
+CLI because the migration job uses it.
+API Docker health calls GET /health, which queries PostgreSQL: 200 {"status":"ok"}
+or 503 {"status":"unavailable"}, never connection details.
+Frontend health checks /en; CI checks /en and /ar.
 Only NEXT_PUBLIC_API_URL is provided as a public frontend build argument;
 default http://localhost:4000/api/v1 is for local demos. Private env/secrets,
 Git metadata, Markdown and local caches are excluded from the build context.
-The API currently has no wallet routes; do not interpret startup as task completion.
 
 CI
 .github/workflows/ci.yml runs on develop pushes, PRs to main/develop,
 manual dispatch, and as reusable verification for main releases.
 It checks publication policy, installs the lockfile with pinned npm, generates
-Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/existing
-test tasks and builds. It then builds both images and starts a fresh isolated
-Docker stack with migration/health checks and both frontend locales.
-The API test command is still a placeholder; the frontend currently has no
-test files. A successful foundation pipeline is not wallet test coverage.
-Future wallet implementation must add actual backend suites to the test tasks.
+Prisma, applies migrations to isolated PostgreSQL, runs lint/typecheck/tests
+and builds, and checks that the generated API client is current. It then builds
+both images and starts a fresh isolated Docker stack: first the backend alone, with
+the README walkthrough and a check of the API's database role, then the frontend
+and both of its locales.
+API tests cover migrations, database constraints, amount parsing, health,
+registration races and rollback, login, sessions, CSRF, roles, log redaction and
+top-ups and transfers: parallel and repeated requests, opposite directions, limits,
+rollback, deadlock retries, lock waits, lost responses and restart. They also cover
+history paging with equal timestamps, filters, admin access and admin audit, real
+responses against the OpenAPI schemas, captured logs for leaked secrets, the limits of
+the API's database role, and a random parallel load that is reconciled afterwards.
+Frontend tests (apps/front/test, Vitest and Testing Library, no database) cover the
+CSRF retry, one refresh for parallel requests and for two tabs, refresh-token reuse,
+expired sessions, form validation in English and Arabic, error messages and double
+submits. Wallet tests cover amount conversion, top-ups and transfers, double clicks,
+lost responses retried with the same key (also after a reload), insufficient funds,
+transfers to yourself, history paging and errors, and Arabic input.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
@@ -86,10 +318,57 @@ GitHub Actions must be enabled and repository/package policy must permit
 GITHUB_TOKEN publication. Pinned action commits and base-image digests receive
 weekly Dependabot updates targeting develop.
 
+ASSESSMENT COVERAGE
+Tests are in apps/api/test and run against real PostgreSQL.
+  Registration and login          auth.spec.ts
+  One wallet per user             auth.spec.ts, database-invariants.spec.ts
+  Demo top-up                     top-up.spec.ts
+  Transfer                        transfer.spec.ts
+  Transaction history             history-admin.spec.ts
+  No negative balance             transfer.spec.ts, database-invariants.spec.ts
+  No duplicate transaction        top-up.spec.ts, transfer.spec.ts
+  Concurrent requests             transfer.spec.ts, reconciliation.spec.ts
+  Admin API                       history-admin.spec.ts
+  Errors and activity logs        logging.spec.ts
+  API documentation               docs.spec.ts
+  Docker                          CI job "Docker build and startup"
+  Database role and integrity     database-privileges.spec.ts
+  Frontend sign-up and sessions   apps/front/test/auth-ui.spec.tsx, session-query.spec.ts
+  Frontend wallet                 apps/front/test/wallet.spec.tsx, amount.spec.ts
+
+DECISIONS AND LIMITATIONS
+- Correctness rests on PostgreSQL: row locks, conditional updates, CHECK and UNIQUE
+  constraints and a commit-time balance check. No in-memory locks are used, so several
+  API processes can share one database.
+- Rate-limit counters are the exception: they live in one process and reset on restart.
+- The role and session are read from the database on every request. This costs one query
+  and makes revocation immediate.
+- A sender can learn whether an email can receive funds. The contract needs that answer;
+  the route is limited to 30 requests per minute.
+- There is no password reset, email verification, session list or currency other than
+  DEMO, and no route to disable a user.
+- Without Web Locks (very old browsers), two tabs can refresh at the same moment; the
+  API then treats the second refresh as reuse and ends the session, so the user signs
+  in again.
+- The page creates idempotency keys with crypto.randomUUID, which browsers offer only
+  on HTTPS or localhost.
+- A request whose answer was lost can be retried only from the same tab, because it is
+  kept in sessionStorage.
+- History shows whether money came in or went out, not the other user's email; the
+  API does not return it.
+- The administrator has no wallet; the frontend shows a note instead of wallet screens.
+- The API image contains build tooling because it also runs the migrations.
+- The limited database role can insert users, including administrators, because
+  npm run admin:create uses it. No API route can do that.
+- Compressed request bodies are refused with 415; they are not needed and were a
+  source of denial-of-service problems.
+- package.json overrides three build-time packages with patched versions. Check
+  npm audit --omit=dev after dependency updates.
+
 REPOSITORY POLICY
 All .md files, private env, generated build outputs, credentials and local agent
 tooling stay ignored. This extensionless README carries delivery instructions.
 npm run check:repository rejects forbidden tracked paths and former-project
-identity before CI proceeds. Source starts with independent history: main is
-the initial empty baseline; development changes go to develop and a PR to main.
+identity before CI proceeds. Source starts with independent history: development
+changes go to develop, and main receives them only through a reviewed PR.
 The repository owner reviews/merges that PR; automation does not merge it.

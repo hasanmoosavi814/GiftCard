@@ -1,13 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
-
-import { type AppLocale } from "@/i18n/routing";
-
-const getLanguageName = (locale: AppLocale) =>
-  new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
+import { Link, usePathname } from "@i18n/navigation";
+import { getLanguageName } from "@i18n/helpers/get-language-name";
+import { routing } from "@i18n/routing";
 
 export const LocaleSwitcher = () => {
   const activeLocale = useLocale();
@@ -16,7 +12,7 @@ export const LocaleSwitcher = () => {
 
   return (
     <nav aria-label={t("label")}>
-      <ul className="flex gap-3">
+      <ul className="flex gap-1">
         {routing.locales.map((locale) => (
           <li key={locale}>
             <Link
@@ -25,7 +21,7 @@ export const LocaleSwitcher = () => {
               locale={locale}
               hrefLang={locale}
               aria-current={locale === activeLocale ? "true" : undefined}
-              className="rounded-sm px-2 py-1 underline-offset-4 hover:underline aria-[current=true]:font-semibold"
+              className="inline-flex min-h-11 items-center rounded-sm px-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=true]:font-bold aria-[current=true]:underline"
             >
               {getLanguageName(locale)}
             </Link>

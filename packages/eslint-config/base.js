@@ -53,8 +53,14 @@ export const baseConfig = [
 
 export const appImportAliasPatterns = [
   {
-    regex: "^\\.\\.(/|$)",
-    message: "Import modules outside the current folder through the @/ alias.",
+    regex: "^\\.{1,2}(/|$)",
+    message: "Import application files through their folder alias, not a path.",
+  },
+  {
+    regex:
+      "^@/(app|common|components|config|docs|generated|hooks|i18n|prisma|services|store|modules/[^/.]+)(/|$)",
+    message:
+      "This folder has its own alias (for example @auth, @common or @i18n).",
   },
   {
     regex: "^@giftcard/[^/]+/(src|dist)(/|$)",

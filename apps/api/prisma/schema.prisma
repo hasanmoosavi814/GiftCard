@@ -7,3 +7,149 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum Currency {
+  DEMO
+}
+
+enum MoneyOperation {
+  TOP_UP
+  TRANSFER
+}
+
+enum SystemAccount {
+  DEMO_ISSUANCE
+}
+
+enum AuditOutcome {
+  SUCCESS
+  REJECTED
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique @db.VarChar(254)
+  passwordHash String     @db.VarChar(255)
+  role         Role       @default(USER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+
+  wallet             Wallet?
+  sessions           Session[]
+  idempotencyRecords IdempotencyRecord[]
+  auditEvents        AuditEvent[]
+
+  @@index([createdAt, id])
+  @@index([status, createdAt, id])
+}
+
+model Wallet {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  currency  Currency @default(DEMO)
+  balance   BigInt   @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  outgoingTransactions FinancialTransaction[] @relation("SourceWallet")
+  incomingTransactions FinancialTransaction[] @relation("DestinationWallet")
+  ledgerEntries        LedgerEntry[]
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @unique @db.VarChar(255)
+  rotationVersion  Int       @default(0)
+  expiresAt        DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+}
+
+model FinancialTransaction {
+  id                  String         @id @default(uuid()) @db.Uuid
+  type                MoneyOperation
+  sourceWalletId      String?        @db.Uuid
+  destinationWalletId String         @db.Uuid
+  amount              BigInt
+  currency            Currency       @default(DEMO)
+  createdAt           DateTime       @default(now()) @db.Timestamptz(3)
+
+  sourceWallet      Wallet?            @relation("SourceWallet", fields: [sourceWalletId], references: [id], onDelete: Restrict)
+  destinationWallet Wallet             @relation("DestinationWallet", fields: [destinationWalletId], references: [id], onDelete: Restrict)
+  ledgerEntries     LedgerEntry[]
+  idempotencyRecord IdempotencyRecord?
+  auditEvents       AuditEvent[]
+
+  @@index([sourceWalletId, createdAt, id])
+  @@index([destinationWalletId, createdAt, id])
+  @@index([destinationWalletId, type, createdAt])
+  @@index([createdAt, id])
+}
+
+model LedgerEntry {
+  id            String         @id @default(uuid()) @db.Uuid
+  transactionId String         @db.Uuid
+  walletId      String?        @db.Uuid
+  systemAccount SystemAccount?
+  amount        BigInt
+  balanceAfter  BigInt?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+
+  transaction FinancialTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  wallet      Wallet?              @relation(fields: [walletId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, walletId])
+  @@unique([transactionId, systemAccount])
+  @@index([walletId, createdAt, id])
+}
+
+model IdempotencyRecord {
+  id             String         @id @default(uuid()) @db.Uuid
+  actorId        String         @db.Uuid
+  operation      MoneyOperation
+  key            String         @db.VarChar(128)
+  requestHash    String         @db.Char(64)
+  responseStatus Int?
+  responseBody   Json?
+  transactionId  String?        @unique @db.Uuid
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+
+  actor       User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  transaction FinancialTransaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@unique([actorId, operation, key])
+}
+
+model AuditEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  actorId       String       @db.Uuid
+  operation     String       @db.VarChar(64)
+  outcome       AuditOutcome
+  transactionId String?      @db.Uuid
+  requestId     String       @db.VarChar(128)
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+
+  actor       User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  transaction FinancialTransaction? @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  @@index([actorId])
+  @@index([transactionId])
+}

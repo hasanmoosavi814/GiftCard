@@ -5,12 +5,3 @@ export const routing = defineRouting({
   defaultLocale: "en",
   localePrefix: "always",
 });
-
-export type AppLocale = (typeof routing.locales)[number];
-
-export type TextDirection = "ltr" | "rtl";
-
-export const LOCALE_DIRECTION = {
-  en: "ltr",
-  ar: "rtl",
-} as const satisfies Record<AppLocale, TextDirection>;

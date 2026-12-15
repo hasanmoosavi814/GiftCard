@@ -37,7 +37,10 @@
     "db:generate": "npm run prisma:generate --workspace=@giftcard/api",
     "db:migrate": "npm run prisma:migrate --workspace=@giftcard/api",
     "db:deploy": "npm run prisma:deploy --workspace=@giftcard/api",
+    "db:provision": "npm run db:provision --workspace=@giftcard/api",
     "db:studio": "npm run prisma:studio --workspace=@giftcard/api",
+    "admin:create": "npm run admin:create --workspace=@giftcard/api",
+    "codegen": "turbo run codegen",
     "docker:build": "docker compose -f compose.yaml -f compose.apps.yaml build",
     "docker:up": "docker compose -f compose.yaml -f compose.apps.yaml up --build --wait --wait-timeout 180",
     "docker:down": "docker compose -f compose.yaml -f compose.apps.yaml down",
@@ -57,7 +60,7 @@
       "npm run lint:staged --workspace=@giftcard/front --",
       "prettier --write"
     ],
-    "apps/api/{src,prisma}/**/*.ts": [
+    "apps/api/{src,prisma,test}/**/*.ts": [
       "npm run lint:staged --workspace=@giftcard/api --",
       "prettier --write"
     ],
@@ -71,7 +74,18 @@
       "prettier --write"
     ]
   },
+  "scarfSettings": {
+    "enabled": false
+  },
   "overrides": {
-    "@apollo/server": "^5.5.1"
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    },
+    "@hey-api/shared": {
+      "cross-spawn": "^7.1.2"
+    },
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "^4.3.2"
+    }
   }
 }

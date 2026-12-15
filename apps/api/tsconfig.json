@@ -3,9 +3,29 @@
   "compilerOptions": {
     "outDir": "dist",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@auth": ["./src/modules/auth/index.ts"],
+      "@auth/*": ["./src/modules/auth/*"],
+      "@admin": ["./src/modules/admin/index.ts"],
+      "@admin/*": ["./src/modules/admin/*"],
+      "@health": ["./src/modules/health/index.ts"],
+      "@health/*": ["./src/modules/health/*"],
+      "@transactions": ["./src/modules/transactions/index.ts"],
+      "@transactions/*": ["./src/modules/transactions/*"],
+      "@wallet": ["./src/modules/wallet/index.ts"],
+      "@wallet/*": ["./src/modules/wallet/*"],
+      "@common/*": ["./src/common/*"],
+      "@config/*": ["./src/config/*"],
+      "@docs/*": ["./src/docs/*"],
+      "@database/*": ["./src/prisma/*"],
+      "@generated/*": ["./src/generated/*"]
     }
   },
-  "include": ["src/**/*.ts", "prisma.config.ts"],
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "prisma.config.ts",
+    "vitest.config.mts"
+  ],
   "exclude": ["node_modules", "dist", "prisma"]
 }

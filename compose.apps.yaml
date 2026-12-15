@@ -2,8 +2,11 @@ x-api-build: &api-build
   context: .
   dockerfile: apps/api/Dockerfile
 
-x-database-env: &database-env
-  DATABASE_URL: postgresql://${POSTGRES_USER:-giftcard}:${POSTGRES_PASSWORD:-giftcard}@postgres:5432/${POSTGRES_DB:-giftcard}?schema=public
+x-runtime-database-env: &runtime-database-env
+  DATABASE_URL: postgresql://${APP_DB_USER:-giftcard_app}:${APP_DB_PASSWORD:-giftcard_app}@postgres:5432/${POSTGRES_DB:-giftcard}?schema=public
+
+x-owner-database-env: &owner-database-env
+  <<: *runtime-database-env
   DATABASE_URL_UNPOOLED: postgresql://${POSTGRES_USER:-giftcard}:${POSTGRES_PASSWORD:-giftcard}@postgres:5432/${POSTGRES_DB:-giftcard}?schema=public
 
 services:
@@ -15,9 +18,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    environment: *database-env
+    environment: *owner-database-env
     command:
-      ["node", "/repo/node_modules/prisma/build/index.js", "migrate", "deploy"]
+      - sh
+      - -c
+      - node /repo/node_modules/prisma/build/index.js migrate deploy && node dist/scripts/provision-runtime-role.js
     healthcheck:
       disable: true
     security_opt:
@@ -34,15 +39,15 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
-      <<: *database-env
+      <<: *runtime-database-env
       NODE_ENV: production
       PORT: 4000
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required for the app stack}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required for the app stack}
-      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
-      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
-      GRAPHQL_PLAYGROUND: "false"
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      DEMO_TOP_UP_ENABLED: ${DEMO_TOP_UP_ENABLED:-false}
+      API_DOCS_ORIGIN: ${API_DOCS_ORIGIN:-}
     ports:
       - "127.0.0.1:${API_PORT:-4000}:4000"
     security_opt:
