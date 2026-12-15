@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { LOCALE_DIRECTION } from "@i18n/utils/locale.constants";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@i18n/helpers/resolve-locale";
+import { StoreProvider } from "@components/store-provider";
 import { routing } from "@i18n/routing";
 
 import type { LocaleLayoutProps, LocalePageProps } from "@app/types/page.types";
@@ -19,7 +20,7 @@ export const generateMetadata = async ({
   const t = await getTranslations({ locale, namespace: "metadata" });
 
   return {
-    title: t("title"),
+    title: { default: t("title"), template: `%s | ${t("title")}` },
     description: t("description"),
   };
 };
@@ -30,7 +31,9 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
   return (
     <html lang={locale} dir={LOCALE_DIRECTION[locale]}>
       <body className="antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <StoreProvider>{children}</StoreProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
