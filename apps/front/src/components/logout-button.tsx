@@ -1,6 +1,7 @@
 "use client";
 
 import { announceSession } from "@services/helpers/announce-session";
+import { clearAllPendingMoney } from "@services/helpers/pending-money";
 import { useLogoutMutation } from "@services/api";
 import { useErrorMessage } from "@hooks/use-error-message";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,7 @@ export const LogoutButton = () => {
     const result = await logout();
     if (result.error) return;
 
+    clearAllPendingMoney();
     announceSession(SessionStatus.SIGNED_OUT);
     dispatch(statusChanged(SessionStatus.SIGNED_OUT));
   };

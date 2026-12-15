@@ -5,9 +5,8 @@ Repository: https://github.com/hasanmoosavi814/GiftCard
 STATUS
 The backend is complete for the assessment: registration and login, wallet, demo
 top-up, transfers, history, a read-only admin API, Swagger, structured logs and
-tests. The frontend, in English and Arabic, can create an account, sign in and out
-and show a protected wallet page. Balance, top-up, transfer and history screens are
-not built yet.
+tests. The frontend, in English and Arabic, can create an account, sign in and out,
+show the balance, add DEMO funds, send them to another user and list the history.
 No real payment gateway or gift-card issuance is in scope.
 
 QUICK START WITH DOCKER
@@ -20,6 +19,10 @@ Keep the shell open, or put both secrets into .env: every Compose command needs 
 Stop with: docker compose -f compose.yaml -f compose.apps.yaml down
 
 WALKTHROUGH
+In the browser, open http://localhost:3000/en and create account A. In a private
+window create account B. Add 100 DEMO to A, then send 80 from A to B and confirm. A shows
+20.00 DEMO and B 80.00 DEMO, and both histories list the transfer.
+
 In Swagger UI, run GET /api/v1/auth/csrf, copy csrfToken, select Authorize and paste
 it under csrfToken. Then register and try the other routes; the browser keeps the
 session cookies. The same with curl, in the shell from the quick start:
@@ -72,6 +75,12 @@ ARCHITECTURE
   When the access cookie expires, one refresh runs for all open tabs (Web Locks), and
   sign-in and sign-out reach the other tabs through BroadcastChannel. The redirect of
   signed-out visitors is only for convenience: the API checks every request.
+  Amounts are typed as decimals (Arabic digits work too) and sent as minor-unit
+  strings; no floating point is used. Each confirmed top-up or transfer gets one
+  Idempotency-Key. Until the server answers, the key and payload stay in the tab's
+  sessionStorage. When the answer is lost, the page (also after a reload) offers to
+  retry with the same key and never creates a new one by itself. Sign-out clears them.
+  Balance and history are reloaded from the server after every completed request.
 - packages/*: shared types/config/validation/UI and TypeScript/ESLint tooling.
 - packages/api-client: types generated from the API, for the frontend. Run
   npm run codegen after changing a route or DTO; it needs no database. CI fails when
@@ -284,7 +293,9 @@ the API's database role, and a random parallel load that is reconciled afterward
 Frontend tests (apps/front/test, Vitest and Testing Library, no database) cover the
 CSRF retry, one refresh for parallel requests and for two tabs, refresh-token reuse,
 expired sessions, form validation in English and Arabic, error messages and double
-submits.
+submits. Wallet tests cover amount conversion, top-ups and transfers, double clicks,
+lost responses retried with the same key (also after a reload), insufficient funds,
+transfers to yourself, history paging and errors, and Arabic input.
 
 CD - GHCR
 .github/workflows/publish.yml runs on main pushes, v-prefixed version tags,
@@ -319,6 +330,7 @@ Tests are in apps/api/test and run against real PostgreSQL.
   Docker                          CI job "Docker build and startup"
   Database role and integrity     database-privileges.spec.ts
   Frontend sign-up and sessions   apps/front/test/auth-ui.spec.tsx, session-query.spec.ts
+  Frontend wallet                 apps/front/test/wallet.spec.tsx, amount.spec.ts
 
 DECISIONS AND LIMITATIONS
 - Correctness rests on PostgreSQL: row locks, conditional updates, CHECK and UNIQUE
@@ -334,6 +346,13 @@ DECISIONS AND LIMITATIONS
 - Without Web Locks (very old browsers), two tabs can refresh at the same moment; the
   API then treats the second refresh as reuse and ends the session, so the user signs
   in again.
+- The page creates idempotency keys with crypto.randomUUID, which browsers offer only
+  on HTTPS or localhost.
+- A request whose answer was lost can be retried only from the same tab, because it is
+  kept in sessionStorage.
+- History shows whether money came in or went out, not the other user's email; the
+  API does not return it.
+- The administrator has no wallet; the frontend shows a note instead of wallet screens.
 - The API image contains build tooling because it also runs the migrations.
 - The limited database role can insert users, including administrators, because
   npm run admin:create uses it. No API route can do that.

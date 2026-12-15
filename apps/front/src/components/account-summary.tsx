@@ -9,17 +9,14 @@ export const AccountSummary = () => {
   if (!user) return null;
 
   return (
-    <div className="rounded-theme flex flex-col gap-2 border border-border-gray p-6">
-      <p>
-        {t.rich("signedInAs", {
-          account: () => (
-            <bdi className="inline-block max-w-full font-medium wrap-anywhere">
-              {user.email}
-            </bdi>
-          ),
-        })}
-      </p>
-      <p className="text-super-dark-gray">{t("pending")}</p>
-    </div>
+    <p className="text-super-dark-gray">
+      {t.rich("signedInAs", {
+        account: () => (
+          <bdi className="inline-block max-w-full font-medium wrap-anywhere text-primary">
+            {user.email}
+          </bdi>
+        ),
+      })}
+    </p>
   );
 };

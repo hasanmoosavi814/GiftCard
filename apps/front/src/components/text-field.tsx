@@ -5,6 +5,7 @@ import { cn } from "@giftcard/ui";
 import type { TextFieldProps } from "@components/types/component.types";
 
 export const TextField = ({
+  id,
   label,
   name,
   hint,
@@ -13,20 +14,21 @@ export const TextField = ({
   className,
   ...props
 }: TextFieldProps) => {
-  const hintId = `${name}-hint`;
-  const errorId = `${name}-error`;
+  const fieldId = id ?? name;
+  const hintId = `${fieldId}-hint`;
+  const errorId = `${fieldId}-error`;
   const describedBy = [hint && hintId, error && errorId]
     .filter(Boolean)
     .join(" ");
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="font-medium">
+      <label htmlFor={fieldId} className="font-medium">
         {label}
       </label>
       <div className="flex gap-2">
         <input
-          id={name}
+          id={fieldId}
           name={name}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy || undefined}

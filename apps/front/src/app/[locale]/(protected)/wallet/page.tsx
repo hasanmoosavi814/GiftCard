@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { WalletDashboard } from "@components/wallet-dashboard";
 import { AccountSummary } from "@components/account-summary";
 import { resolveLocale } from "@i18n/helpers/resolve-locale";
 
@@ -19,9 +20,12 @@ const WalletPage = async ({ params }: LocalePageProps) => {
   const t = await getTranslations("wallet");
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
-      <AccountSummary />
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold">{t("title")}</h1>
+        <AccountSummary />
+      </div>
+      <WalletDashboard />
     </div>
   );
 };

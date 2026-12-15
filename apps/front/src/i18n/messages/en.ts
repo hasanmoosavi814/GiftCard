@@ -50,8 +50,64 @@ const en = {
   wallet: {
     title: "Your wallet",
     signedInAs: "You are signed in as <account></account>.",
-    pending:
-      "Balance, top-ups and transfers are not available on this page yet.",
+    adminNotice:
+      "Administrator accounts have no wallet. Review wallets and transactions through the admin API.",
+    balance: {
+      title: "Balance",
+      loading: "Loading balance…",
+      retry: "Try again",
+      demoNote:
+        "DEMO funds are fictional. They cannot be paid out or used outside this demo.",
+    },
+    topUp: {
+      title: "Add DEMO funds",
+      amount: "Amount",
+      hint: "Up to {perRequest} at a time and {perDay} a day.",
+      submit: "Add funds",
+      sending: "Adding funds…",
+      success: "{amount} added to your wallet.",
+      pendingRequest: "Adding {amount} to your wallet.",
+    },
+    transfer: {
+      title: "Send DEMO funds",
+      recipient: "Recipient email",
+      amount: "Amount",
+      review: "Review transfer",
+      reviewTitle: "Check the transfer before sending it",
+      confirm: "Send now",
+      sending: "Sending…",
+      edit: "Change",
+      success: "{amount} sent.",
+      pendingRequest: "Sending {amount} to {recipient}.",
+    },
+    feedback: {
+      transactionId: "Transaction ID: {id}",
+      replayed:
+        "This request had already been carried out. Nothing was charged twice.",
+      uncertainTitle: "We could not confirm the result",
+      uncertainHint:
+        "Retry sends the same request again, so it is carried out at most once. If you discard it, check your history before sending it again.",
+      retry: "Retry",
+      discard: "Discard",
+    },
+    history: {
+      title: "History",
+      loading: "Loading history…",
+      retry: "Try again",
+      emptyTitle: "No transactions yet",
+      emptyHint: "Add DEMO funds to see your first entry.",
+      more: "Show more",
+      loadingMore: "Loading more…",
+      topUp: "Top-up",
+      sent: "Transfer sent",
+      received: "Transfer received",
+      incoming: "+{amount}",
+      outgoing: "−{amount}",
+      transactionId: "ID {id}",
+    },
+  },
+  money: {
+    amount: "{amount} DEMO",
   },
   validation: {
     emailRequired: "Enter your email.",
@@ -60,6 +116,13 @@ const en = {
     passwordTooShort: "Use at least 8 characters.",
     passwordTooLong: "Use at most 128 characters.",
     passwordNeedsDigit: "Add at least one number.",
+    amountRequired: "Enter an amount.",
+    amountInvalid:
+      "Enter an amount such as 25 or 25.50, with at most two decimals.",
+    amountTooSmall: "Enter an amount greater than zero.",
+    amountTooLarge: "This amount is too large.",
+    recipientIsSelf:
+      "You cannot send funds to yourself. Enter another user's email.",
   } satisfies Record<ValidationMessage, string>,
   localeSwitcher: {
     label: "Language",
